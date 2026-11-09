@@ -150,6 +150,11 @@
           {
             "type": "command",
             "command": "~/.claude/cc_hook.sh SessionEnd"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/cc_pane_border.sh off",
+            "timeout": 5
           }
         ]
       }
@@ -160,6 +165,17 @@
           {
             "type": "command",
             "command": "~/.claude/cc_hook.sh PostToolUse"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/cc_pane_border.sh on",
+            "timeout": 5
           }
         ]
       }
