@@ -20,7 +20,7 @@ live_claude_pids=" $(ps -eo pid=,comm= 2>/dev/null \
              if (base == "claude" || base == "node" || base == "bun") print $1 }' \
     | tr '\n' ' ')"
 
-running=0; waiting=0; idle=0
+running=0; waiting=0; idle=0; delegating=0
 for f in "${files[@]}"; do
     pane_id=$(grep -oE '"tmux_pane_id"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/')
     if [ -n "$pane_id" ] && [[ "$live_panes" != *" $pane_id "* ]]; then
@@ -36,26 +36,33 @@ for f in "${files[@]}"; do
 
     # Interrupting a turn fires no hook at all, so a "running" entry outlives the
     # work it describes. The pane's own indicator is the only signal that says
-    # whether Claude is still busy right now.
-    if [ "$state" = "running" ] || [ "$state" = "waiting" ]; then
-        if tmux capture-pane -p -t "$pane_id" 2>/dev/null | grep -qi 'esc to interrupt'; then
+    # whether Claude is still busy right now. A backgrounded subagent leaves the
+    # main loop idle (no "esc to interrupt"), yet the session isn't done, so its
+    # "waiting for N background agent" footer gets its own state.
+    if [ -n "$pane_id" ]; then
+        pane=$(tmux capture-pane -p -t "$pane_id" 2>/dev/null)
+        if grep -qi 'esc to interrupt' <<<"$pane"; then
             state="running"
+        elif grep -qiE 'waiting for [0-9]+ background' <<<"$pane"; then
+            state="delegating"
         elif [ "$state" = "running" ]; then
             state="idle"
         fi
     fi
 
     case "$state" in
-        running) running=$((running+1));;
-        waiting) waiting=$((waiting+1));;
-        idle)    idle=$((idle+1));;
+        running)    running=$((running+1));;
+        waiting)    waiting=$((waiting+1));;
+        delegating) delegating=$((delegating+1));;
+        idle)       idle=$((idle+1));;
     esac
 done
 
 out=""
-[ "$waiting" -gt 0 ] && out+="#[fg=#ffcb6b]⏸${waiting} "
-[ "$running" -gt 0 ] && out+="#[fg=#80ff80]●${running} "
-[ "$idle"    -gt 0 ] && out+="#[fg=#808080]✓${idle} "
+[ "$waiting"    -gt 0 ] && out+="#[fg=#ffcb6b]⏸${waiting} "
+[ "$running"    -gt 0 ] && out+="#[fg=#80ff80]●${running} "
+[ "$delegating" -gt 0 ] && out+="#[fg=#89ddff]✻${delegating} "
+[ "$idle"       -gt 0 ] && out+="#[fg=#808080]✓${idle} "
 
 toast_dir="$session_dir/_toasts"
 toasts=""

@@ -82,10 +82,15 @@ for f in "${files[@]}"; do
 
     # Interrupting a turn fires no hook at all, so a "running" entry outlives the
     # work it describes. The pane's own indicator is the only signal that says
-    # whether Claude is still busy right now.
-    if [ "$state" = "running" ] || [ "$state" = "waiting" ]; then
-        if tmux capture-pane -p -t "$pane_id" 2>/dev/null | grep -qi 'esc to interrupt'; then
+    # whether Claude is still busy right now. A backgrounded subagent leaves the
+    # main loop idle (no "esc to interrupt"), yet the session isn't done, so its
+    # "waiting for N background agent" footer gets its own state.
+    if [ -n "$pane_id" ]; then
+        pane=$(tmux capture-pane -p -t "$pane_id" 2>/dev/null)
+        if grep -qi 'esc to interrupt' <<<"$pane"; then
             state="running"
+        elif grep -qiE 'waiting for [0-9]+ background' <<<"$pane"; then
+            state="delegating"
         elif [ "$state" = "running" ]; then
             state="idle"
         fi
@@ -95,10 +100,11 @@ for f in "${files[@]}"; do
     age=$(human_age $((now_epoch - $(epoch_of "$updated"))))
 
     case "$state" in
-        waiting) icon=$'\e[33m⏸\e[0m'; sort_prio=0;;
-        running) icon=$'\e[32m●\e[0m'; sort_prio=1;;
-        idle)    icon=$'\e[37m✓\e[0m'; sort_prio=2;;
-        *)       icon='?';             sort_prio=3;;
+        waiting)    icon=$'\e[33m⏸\e[0m'; sort_prio=0;;
+        running)    icon=$'\e[32m●\e[0m'; sort_prio=1;;
+        delegating) icon=$'\e[36m✻\e[0m'; sort_prio=1;;
+        idle)       icon=$'\e[37m✓\e[0m'; sort_prio=2;;
+        *)          icon='?';             sort_prio=3;;
     esac
 
     upd_epoch=$(epoch_of "$updated")
