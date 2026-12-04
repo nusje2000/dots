@@ -2,11 +2,9 @@
 source $(dirname "$0")/functions.sh
 
 if is_osx; then
-    info "OSX is not supported in ${BASH_SOURCE[0]}"
-    return 0;
-fi
-
-if ! command_exists ngrok
+    brew_install_if_missing "ngrok"
+    brew_install_if_missing "qrencode"
+elif ! command_exists ngrok
 then
     loading "installing ngrok"
 
@@ -19,3 +17,7 @@ then
 else
     success "ngrok is already installed"
 fi
+
+is_osx || install_if_missing "qrencode"
+
+link_file "$PROJECT_DIR/shell/qrok.sh" "/usr/local/bin/qrok"
