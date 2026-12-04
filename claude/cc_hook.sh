@@ -63,12 +63,9 @@ for _ in 1 2 3 4 5 6 7 8; do
     walk_pid=$(ps -o ppid= -p "$walk_pid" 2>/dev/null | tr -d ' ')
 done
 
-tmux_session=""; tmux_window=""; tmux_pane_index=""; tmux_pane_id=""
+tmux_pane_id=""
 if [ -n "${TMUX:-}" ] && [ -n "${TMUX_PANE:-}" ]; then
-    if pane_info=$(tmux display-message -p -t "$TMUX_PANE" \
-        '#{session_name}	#{window_index}	#{pane_index}	#{pane_id}' 2>/dev/null); then
-        IFS=$'\t' read -r tmux_session tmux_window tmux_pane_index tmux_pane_id <<<"$pane_info"
-    fi
+    tmux_pane_id=$(tmux display-message -p -t "$TMUX_PANE" '#{pane_id}' 2>/dev/null) || tmux_pane_id=""
 fi
 
 existing="{}"
@@ -188,9 +185,6 @@ jq -c -n \
     --arg session_id   "$session_id" \
     --arg state        "${state:-}" \
     --arg cwd          "$cwd" \
-    --arg tmux_session "$tmux_session" \
-    --arg tmux_window  "$tmux_window" \
-    --arg tmux_pane_index "$tmux_pane_index" \
     --arg tmux_pane_id "$tmux_pane_id" \
     --arg claude_pid   "$claude_pid" \
     --arg now          "$now" \
@@ -202,9 +196,6 @@ jq -c -n \
         session_id:      $session_id,
         state:           (if $state == "" then ($e.state // "running") else $state end),
         cwd:             (if $cwd   == "" then ($e.cwd // "") else $cwd end),
-        tmux_session:    (if $tmux_session    == "" then ($e.tmux_session    // "") else $tmux_session end),
-        tmux_window:     (if $tmux_window     == "" then ($e.tmux_window     // "") else $tmux_window end),
-        tmux_pane_index: (if $tmux_pane_index == "" then ($e.tmux_pane_index // "") else $tmux_pane_index end),
         tmux_pane_id:    (if $tmux_pane_id    == "" then ($e.tmux_pane_id    // "") else $tmux_pane_id end),
         claude_pid:      (if $claude_pid      == "" then ($e.claude_pid      // "") else $claude_pid end),
         started_at:      (if $new_started == "" then ($e.started_at // $now) else $new_started end),

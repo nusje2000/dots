@@ -48,13 +48,16 @@ All configuration files are symlinked from `~/.config/` to this repository using
 
 ### IDE Command
 
-The `ide.sh` script manages Tmux sessions per project:
+The `ide.sh` script opens each project as a window in one long-lived tmux session (`$IDE_SESSION`, default `main`), created on first use. Windows are matched by their `@project` option (the project path), not by name:
 
 ```bash
-ide <project-name>         # Open existing project in ~/projects/
+ide                        # fzf picker, open projects first (ctrl-n: extra window)
+ide <project-name>         # Jump to or open a project in ~/projects/
 ide new <project-name>     # Create new project from template
 ide git@github.com/...     # Clone and open repository
 ```
+
+Tmux: `prefix f` opens the picker in a popup, `prefix b` moves the current pane to its own window with nvim on the left (`tools/pane-to-window.sh`), `M-1..9` jumps to a window. Tabs show a Claude badge (`●` running, `⏸` waiting, `✻` delegating) from the `@cc_state` window option that `claude/cc_tmux_status.sh` sets.
 
 ### Neovim LSP Keybindings
 

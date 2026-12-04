@@ -19,12 +19,11 @@ cmd="${1:-}"
 [ "$#" -gt 0 ] && shift
 
 case "$cmd" in
-    session-switcher) exec "$bun_bin" "$dir/src/session-switcher.ts" "$@" ;;
     dashboard)        exec "$bun_bin" "$dir/src/dashboard.ts" "$@" ;;
     msg)              exec "$bun_bin" "$dir/src/msg.ts" "$@" ;;
     layouts)          exec "$bun_bin" "$dir/src/layouts.ts" "$@" ;;
     *)
-        echo "usage: launch.sh {session-switcher|dashboard|msg|layouts} [args...]" >&2
+        echo "usage: launch.sh {dashboard|msg|layouts} [args...]" >&2
         exit 1
         ;;
 esac

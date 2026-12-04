@@ -2,8 +2,30 @@
 # Tmux status segment: compact counts of live Claude sessions.
 # Reads ~/.claude/sessions/*.json, prunes entries whose tmux pane is gone,
 # emits `●N ⏸N ✓N` (only non-zero states). Empty output if no live sessions.
+# Also sets each window's @cc_state badge, used by window-status-format.
 
 set -u
+
+window_states=""
+
+update_window_badges() {
+    local badges
+    badges=$(printf '%s' "$window_states" | awk '
+        BEGIN {
+            rank["waiting"] = 3; glyph["waiting"] = "⏸"
+            rank["running"] = 2; glyph["running"] = "●"
+            rank["delegating"] = 1; glyph["delegating"] = "✻"
+        }
+        $1 != "" && rank[$2] > best[$1] + 0 { best[$1] = rank[$2]; badge[$1] = glyph[$2] }
+        END { for (w in badge) print w, badge[w] }')
+    tmux list-windows -a -F '#{window_id} #{@cc_state}' 2>/dev/null | while read -r win current; do
+        want=$(awk -v w="$win" '$1 == w { print $2 }' <<<"$badges")
+        [ "$want" = "$current" ] && continue
+        [ -z "$want" ] && { tmux set -w -t "$win" -u @cc_state; continue; }
+        tmux set -w -t "$win" @cc_state "$want"
+    done
+}
+trap update_window_badges EXIT
 
 session_dir="$HOME/.claude/cc_state"
 [ -d "$session_dir" ] || exit 0
@@ -49,6 +71,8 @@ for f in "${files[@]}"; do
             state="idle"
         fi
     fi
+
+    [ -n "$pane_id" ] && window_states+="$(tmux display -p -t "$pane_id" '#{window_id}' 2>/dev/null) $state"$'\n'
 
     case "$state" in
         running)    running=$((running+1));;
