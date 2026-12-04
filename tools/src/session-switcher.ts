@@ -234,11 +234,13 @@ try { unlinkSync(killFile); } catch {}
 const dispatcher = join(import.meta.dir, "..", "launch.sh");
 const fzfArgs = [
   "--ansi", "--delimiter=\t", "--with-nth=2", "--no-sort", "--track",
-  "--prompt=switch session > ", "--header=enter: switch    space: open links    ctrl-x: kill session    ctrl-d: detach",
+  "--prompt=switch session > ", "--header=enter: switch    space: open links    ctrl-o: open project    ctrl-g: global session    ctrl-x: kill session    ctrl-d: detach",
   "--bind=ctrl-j:down,ctrl-k:up,ctrl-u:half-page-up",
   `--bind=start:execute-silent(echo $FZF_PORT > ${portFile})`,
   `--bind=ctrl-x:execute-silent(echo {1} >> ${killFile})`,
   "--bind=ctrl-d:execute-silent(tmux detach-client)+abort",
+  "--bind=ctrl-o:execute(ide)+abort",
+  "--bind=ctrl-g:execute-silent(tmux has-session -t=global 2>/dev/null || tmux new-session -d -s global -c \"$HOME\"; tmux switch-client -t=global)+abort",
   `--bind=space:execute('${dispatcher}' session-switcher menu {3} {4} {5})`,
   "--listen",
 ];
