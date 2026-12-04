@@ -20,6 +20,7 @@ link_file "$PROJECT_DIR/claude/cc_hook.sh"        "$HOME/.claude/cc_hook.sh"
 link_file "$PROJECT_DIR/claude/cc_tmux_status.sh" "$HOME/.claude/cc_tmux_status.sh"
 link_file "$PROJECT_DIR/claude/cc_picker.sh"      "$HOME/.claude/cc_picker.sh"
 link_file "$PROJECT_DIR/claude/cc_pane_border.sh" "$HOME/.claude/cc_pane_border.sh"
+link_file "$PROJECT_DIR/claude/cc_usage_status.sh" "$HOME/.claude/cc_usage_status.sh"
 
 if ! command_exists agent-browser; then
     loading "Installing agent-browser..."
