@@ -17,8 +17,11 @@ if [[ "$(uname)" != "Darwin" ]]; then
     exit 1
 fi
 
+shopt -s nocasematch
 if [[ -d "$TARGET" ]]; then
     open "$TARGET"
+elif [[ "$TARGET" == *.html || "$TARGET" == *.htm ]]; then
+    open -a "Google Chrome" "$TARGET"
 else
     open -a Preview "$TARGET"
 fi

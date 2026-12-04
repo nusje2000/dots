@@ -17,4 +17,5 @@ brew_install_if_missing pngpaste
 
 brew_install_cask_if_missing raycast
 brew_install_cask_if_missing ngrok
+brew_install_cask_if_missing antigravity-cli
 
