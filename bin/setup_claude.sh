@@ -32,6 +32,7 @@ fi
 
 link_file "$PROJECT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 link_file "$PROJECT_DIR/claude/global-claude.md" "$HOME/.claude/CLAUDE.md"
+link_file "$PROJECT_DIR/claude/output-styles" "$HOME/.claude/output-styles"
 link_file "$PROJECT_DIR/claude/references" "$HOME/.claude/references"
 
 function claude_mcp_exists() {

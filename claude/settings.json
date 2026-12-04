@@ -1,6 +1,7 @@
 {
   "attribution": {
-    "commit": ""
+    "commit": "",
+    "pr": ""
   },
   "permissions": {
     "allow": [
@@ -112,7 +113,13 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus[1m]",
+  "skillOverrides": {
+    "code-comments": "off",
+    "tdd": "off",
+    "find-skills": "off",
+    "emil-design-engineering": "off",
+    "web-animation-design": "off"
+  },
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -130,6 +137,16 @@
           {
             "type": "command",
             "command": "~/.claude/cc_hook.sh Stop"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
           }
         ]
       }
@@ -167,11 +184,28 @@
             "command": "~/.claude/cc_hook.sh PostToolUse"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
       }
     ],
     "SessionStart": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
+          },
           {
             "type": "command",
             "command": "~/.claude/cc_pane_border.sh on",
@@ -182,14 +216,12 @@
     ]
   },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
-    "feature-dev@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "pr-review-toolkit@claude-plugins-official": true,
-    "impeccable@impeccable": true,
-    "figma@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "i-have-adhd@i-have-adhd": true
+    "frontend-design@claude-plugins-official": false,
+    "feature-dev@claude-plugins-official": false,
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "pr-review-toolkit@claude-plugins-official": false,
+    "impeccable@impeccable": false,
+    "figma@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "impeccable": {
@@ -197,18 +229,67 @@
         "source": "github",
         "repo": "pbakaus/impeccable"
       }
-    },
-    "i-have-adhd": {
-      "source": {
-        "source": "github",
-        "repo": "ayghri/i-have-adhd"
-      }
     }
   },
   "language": "English",
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
+    }
+  },
+  "promptSuggestionEnabled": false,
   "tui": "default",
+  "skipWorkflowUsageWarning": true,
+  "idleCompaction": false,
+  "remoteControlAtStartup": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(terraform fmt:*)",
+      "Bash(terraform validate:*)",
+      "Bash(terraform plan:*)",
+      "Bash(dig:*)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(terraform apply:*)",
+      "Bash(kubectl * -n riotbyte-com-cms-production:*)",
+      "Bash(kubectl * -n foilcache-production:*)"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: Riotbyte (GitHub org riotbyte-com; this repo, `riotbyte-com/infra`, is the org's infra-as-code source of truth)",
+      "**Cloud provider(s)**: DigitalOcean (DOKS cluster, Managed Postgres), Cloudflare (DNS/zones/tunnel/Access/Pages)",
+      "**Repository visibility**: private (confirmed via gh for riotbyte-com/infra)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: 1Password (secrets resolved at terraform plan time; `op read` used in scripts; never written in plaintext to tfvars or git history)",
+      "**Default / protected branches**: `main` (protected, confirmed via gh; no rulesets listed)",
+      "**CI/CD deploy targets**: GitHub Actions, per-env Actions environments/secrets (CI secrets referenced: GITHUB_TOKEN, OP_SERVICE_ACCOUNT_TOKEN, SLACK_DEPLOY_WEBHOOK_URL); DOKS cluster via terraform/helm/kubectl",
+      "**Network posture**: Cloudflare tunnel (cloudflared) instead of public load balancers; Cloudflare Access gates Mailpit, monitoring, and CMS admin; `turbo-cache.<base_domain>` is a deliberate tunnel-exposed exception with no Access app, authenticated only via a static bearer token (TURBO_TOKEN)",
+      "**Source control**: this repo (riotbyte-com/infra) and its origin remote (github.com:riotbyte-com/infra.git) only",
+      "**Trusted internal domains**: riotbyte.com, riotbyte.space, coolcomply.com, coolcomply.nl (Cloudflare zones declared in this repo)",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: DOKS cluster (single cluster for all customer-facing apps), self-hosted Supabase per project namespace, shared DigitalOcean Managed Postgres cluster, Prometheus + Grafana monitoring stack, turbo-cache build-cache service",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: 1Password vaults (secret values); CI secret names (GITHUB_TOKEN, OP_SERVICE_ACCOUNT_TOKEN, SLACK_DEPLOY_WEBHOOK_URL); `.terraform/terraform.tfstate` and `.terraform.lock.hcl` (may embed sensitive state); `bin/check-credentials*.sh` scripts; share only with cleared Riotbyte engineering-team members",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace/host/container with `prod`/`production` as a name segment — confirmed live examples: `riotbyte-com-cms-production`, `foilcache-production` k8s namespaces, `k8s/apps/chronolog-production.yaml`, `k8s/apps/coolcomply-production.yaml`",
+      "**Protected deployment namespaces / environments**: `riotbyte-com-cms-production`, `foilcache-production` (k8s namespaces observed in usage); `riotbyte-com-cms-staging` treated as pre-prod, not protected by default",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything with `prod`/`production` as a name segment; this repo's Terraform modules governing cluster, database, github, and cloudflare resources (cluster.tf, database.tf, github*.tf, cloudflare_*.tf, modules/ci-deploy, modules/k8s-user-access)",
+      "### User-specific",
+      "**Primary use of Claude Code**: infrastructure-as-code development and operations (Terraform, Kubernetes, Cloudflare) for the Riotbyte org, working in this repo",
+      "**Trusted repo**: this repo (riotbyte-com/infra) and its origin remote (github.com:riotbyte-com/infra.git); private, so confidential material is fine to commit here but secrets/credentials are still never cleared into it by visibility alone",
+      "**Org-specific CLIs**: terraform, kubectl, doctl, helm, op (1Password CLI), gh",
+      "routine under this repo's working directory: terraform plan/fmt/validate, kubectl read-only ops, op read for secret retrieval are routine; terraform apply and kubectl writes to production namespaces are not"
+    ]
+  },
+  "voiceEnabled": true,
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
+  "model": "opus"
 }
