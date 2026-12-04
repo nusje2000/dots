@@ -35,11 +35,12 @@ background = "#b2ceee"
 text = "#080808"
 
 [window]
+option_as_alt = "Both"
 padding.x = 0
 padding.y = 0
 title = 'Ultimate IDE Application'
 dynamic_title = false
-opacity = 0.60
+opacity = 0.90
 blur = true
 decorations = "None"
 startup_mode = "Maximized"

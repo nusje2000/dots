@@ -3,8 +3,6 @@ vim.keymap.set('t', '<Esc>', "<C-\\><C-n>")
 vim.keymap.set('n', '<leader>q', vim.cmd.quit)
 vim.keymap.set('n', '<leader>t', vim.cmd.tabnew)
 vim.keymap.set('n', '<leader>T', vim.cmd.tabclose)
-vim.keymap.set('n', '<A-l>', vim.cmd.tabnext)
-vim.keymap.set('n', '<A-h>', vim.cmd.tabprevious)
 
 vim.keymap.set('n', '<C-h>', function () vim.cmd.wincmd('h') end)
 vim.keymap.set('n', '<C-j>', function () vim.cmd.wincmd('j') end)
