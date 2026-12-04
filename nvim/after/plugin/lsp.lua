@@ -134,13 +134,78 @@ vim.lsp.config('helm-ls', {
     },
 })
 
+vim.lsp.config('intelephense', {
+    root_markers = {'composer.lock', '.git'},
+    settings = {
+        intelephense = {
+            files = {
+                -- October's Builder/Model are replaced by generic copies in <project>/.ide-helper/october/.
+                exclude = {
+                    '**/.git/**', '**/.svn/**', '**/.hg/**', '**/CVS/**', '**/.DS_Store/**',
+                    '**/node_modules/**', '**/bower_components/**', '**/vendor/**/{Tests,tests}/**',
+                    '**/.history/**', '**/vendor/**/vendor/**',
+                    '**/vendor/october/rain/src/Database/Builder.php',
+                    '**/vendor/october/rain/src/Database/Model.php',
+                },
+            },
+        },
+    },
+})
+
+-- Intelephense owns code intelligence (it merges ide-helper stubs, phpactor doesn't);
+-- phpactor stays for phpcs/phpstan diagnostics, rename and code actions.
 vim.lsp.config('phpactor', {
-    root_markers = {'composer.lock', '.git'}
+    root_markers = {'composer.lock', '.git'},
+    on_init = function(client)
+        local caps = client.server_capabilities
+        caps.completionProvider = nil
+        caps.hoverProvider = false
+        caps.definitionProvider = false
+        caps.signatureHelpProvider = nil
+    end,
 })
 
 vim.lsp.config('biome', {
     cmd = { 'biome', 'lsp-proxy' },
 })
+
+-- TypeScript 7+ ships no tsserver.js, so ts_ls would silently fall back to Mason's bundled TypeScript.
+local function typescript_major(root)
+    local ok, lines = pcall(vim.fn.readfile, root .. '/node_modules/typescript/package.json')
+    if not ok then
+        return nil
+    end
+
+    return tonumber((vim.json.decode(table.concat(lines, '\n')).version or ''):match('^(%d+)'))
+end
+
+local function root_when(server, accepts)
+    local default_root_dir = vim.lsp.config[server].root_dir
+
+    return function(bufnr, on_dir)
+        default_root_dir(bufnr, function(root)
+            if accepts(typescript_major(root)) then
+                on_dir(root)
+            end
+        end)
+    end
+end
+
+vim.lsp.config('ts_ls', {
+    root_dir = root_when('ts_ls', function(major) return major == nil or major < 7 end),
+})
+
+vim.lsp.config('tsgo', {
+    cmd = function(dispatchers, config)
+        return vim.lsp.rpc.start(
+            { config.root_dir .. '/node_modules/.bin/tsc', '--lsp', '--stdio' },
+            dispatchers,
+            { cwd = config.root_dir }
+        )
+    end,
+    root_dir = root_when('tsgo', function(major) return major ~= nil and major >= 7 end),
+})
+vim.lsp.enable('tsgo')
 
 vim.lsp.config('csharp_ls', {
     root_markers = {'*.csproj'}
