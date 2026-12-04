@@ -21,7 +21,6 @@ open_window() {
     win=$(create_window "$dir" "$(basename "$dir")")
     tmux set -w -t "$win" @project "$dir"
     tmux set -w -t "$win" automatic-rename off
-    tmux send-keys -t "$win" "v ." Enter
     echo "$win"
 }
 
@@ -40,6 +39,31 @@ goto_project() {
     focus_window "${win:-$(open_window "$1")}"
 }
 
+shell_pane() {
+    local pane cmd
+    pane=${TMUX_PANE:-$(tmux display -p '#{pane_id}')}
+    cmd=$(tmux display -p -t "$pane" '#{pane_current_command}')
+    [[ "$cmd" =~ ^-?(zsh|bash|sh|fish)$ ]] || return 0
+    echo "$pane"
+}
+
+cd_pane() {
+    if [ -z "${TMUX:-}" ]; then
+        goto_project "$1"
+        return
+    fi
+
+    local pane
+    pane=$(shell_pane)
+
+    if [ -z "$pane" ]; then
+        tmux display-message "ide: pane is busy, use ctrl-n in the picker to jump or open a window"
+        return
+    fi
+
+    tmux send-keys -t "$pane" C-u "cd $(printf '%q' "$1")" Enter
+}
+
 picker_lines() {
     local open
     open=$(tmux list-windows -t "=$SESSION" -F '#{@project}' 2>/dev/null | awk 'NF' | sort -u)
@@ -53,7 +77,7 @@ picker_lines() {
 pick_project() {
     local out key dir
     out=$(picker_lines | fzf --delimiter='\t' --with-nth=2 --expect=ctrl-n \
-        --prompt='project > ' --header='enter: open or jump    ctrl-n: extra window') || exit 0
+        --prompt='project > ' --header='enter: cd here    ctrl-n: jump to or open window') || exit 0
     key=$(sed -n 1p <<<"$out")
     dir=$(sed -n 2p <<<"$out" | cut -f1)
 
@@ -63,11 +87,11 @@ pick_project() {
     fi
 
     if [ "$key" = "ctrl-n" ]; then
-        focus_window "$(open_window "$dir")"
+        goto_project "$dir"
         exit 0
     fi
 
-    goto_project "$dir"
+    cd_pane "$dir"
     exit 0
 }
 
@@ -118,7 +142,7 @@ EOF
     done
 
     echo "[INFO] New project created at $PROJECT_DIR"
-    goto_project "$(realpath "$PROJECT_DIR")"
+    cd_pane "$(realpath "$PROJECT_DIR")"
 }
 
 clone_project() {
@@ -143,7 +167,7 @@ open_project() {
     local PROJECT_DIR
     PROJECT_DIR=$(realpath "$PROJECTS_DIR/$1")
     echo "[INFO] Loading project $1 from path $PROJECT_DIR"
-    goto_project "$PROJECT_DIR"
+    cd_pane "$PROJECT_DIR"
 }
 
 if [ -z "$1" ]; then

@@ -48,11 +48,11 @@ All configuration files are symlinked from `~/.config/` to this repository using
 
 ### IDE Command
 
-The `ide.sh` script opens each project as a window in one long-lived tmux session (`$IDE_SESSION`, default `main`), created on first use. Windows are matched by their `@project` option (the project path), not by name:
+The `ide.sh` script works in one long-lived tmux session (`$IDE_SESSION`, default `main`), created on first use. By default it cds the current pane to the project (only when that pane runs a shell); ctrl-n in the picker jumps to the project's window or opens one. Windows are matched by their `@project` option (the project path), not by name:
 
 ```bash
-ide                        # fzf picker, open projects first (ctrl-n: extra window)
-ide <project-name>         # Jump to or open a project in ~/projects/
+ide                        # fzf picker: enter cds the current pane, ctrl-n jumps to or opens the project's window
+ide <project-name>         # cd the current pane to a project in ~/projects/
 ide new <project-name>     # Create new project from template
 ide git@github.com/...     # Clone and open repository
 ```
