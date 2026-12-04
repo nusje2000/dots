@@ -45,6 +45,10 @@ blur = true
 decorations = "None"
 startup_mode = "Maximized"
 
+[terminal.shell]
+program = "/bin/zsh"
+args = ["-lic", "exec tmux new-session -A -s main"]
+
 [scrolling]
 history = 100000
 
