@@ -88,27 +88,4 @@ out=""
 [ "$delegating" -gt 0 ] && out+="#[fg=#89ddff]✻${delegating} "
 [ "$idle"       -gt 0 ] && out+="#[fg=#808080]✓${idle} "
 
-toast_dir="$session_dir/_toasts"
-toasts=""
-if [ -d "$toast_dir" ]; then
-    now_epoch=$(date +%s)
-    for tf in "$toast_dir"/*.toast; do
-        [ -f "$tf" ] || continue
-        expiry=$(head -1 "$tf" 2>/dev/null)
-        if [ -n "$expiry" ] && [ "$expiry" -gt "$now_epoch" ] 2>/dev/null; then
-            toast_msg=$(tail -n +2 "$tf")
-            toasts+="${toast_msg}  "
-        else
-            rm -f "$tf"
-        fi
-    done
-fi
-
-if [ -n "$toasts" ]; then
-    out="${toasts}  #[default]${out% }"
-fi
-
-# Clean up old single-toast file from the previous design.
-rm -f "$session_dir/_toast" 2>/dev/null
-
 printf '%s' "${out% }"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Claude Code hook script — records per-session state under ~/.claude/sessions/
-# and fires macOS notifications. Invoked from settings.json with event name as $1
+# Claude Code hook script — records per-session state under ~/.claude/cc_state/.
+# Invoked from settings.json with event name as $1
 # and the hook JSON payload on stdin. Must exit 0 — never block Claude.
 
 set -u
@@ -74,57 +74,7 @@ if [ -f "$state_file" ]; then
     [ -z "$existing" ] && existing="{}"
 fi
 
-epoch_of() {
-    local ts="$1"
-    [ -z "$ts" ] && { echo 0; return; }
-    if date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$ts" +%s 2>/dev/null; then return; fi
-    date -u -d "$ts" +%s 2>/dev/null || echo 0
-}
-
-human_duration() {
-    local s="$1"
-    if [ "$s" -lt 60 ]; then echo "${s}s"
-    elif [ "$s" -lt 3600 ]; then printf "%dm%ds" $((s/60)) $((s%60))
-    else printf "%dh%dm" $((s/3600)) $(((s%3600)/60))
-    fi
-}
-
-notify() {
-    local title="$1" subtitle="$2"
-    command -v terminal-notifier >/dev/null 2>&1 || return 0
-    terminal-notifier -title "$title" -subtitle "$subtitle" \
-        >/dev/null 2>&1 &
-}
-
-# Store a short-lived "toast" the status segment renders inline.
-# File format: line 1 = expiry epoch, line 2 = pre-formatted tmux message.
-tmux_notify() {
-    local kind="$1" title="$2" subtitle="$3"
-    command -v tmux >/dev/null 2>&1 || return 0
-    [ -z "${TMUX:-}" ] && return 0
-
-    local icon color
-    case "$kind" in
-        waiting) icon="⏸"; color="#c8941f" ;;
-        done)    icon="✓"; color="#22a05a" ;;
-        *)       icon="●"; color="#80a0ff" ;;
-    esac
-
-    local expiry=$(( $(date +%s) + 10 ))
-    # Two pills: [colored bg, white text] icon + title, then [gray bg, white text] subtitle.
-    local msg="#[bg=${color},fg=#ffffff,bold] ${icon} ${title} #[bg=#3a3a3a,fg=#ffffff,nobold] ${subtitle} #[default]"
-    local toast_dir="$HOME/.claude/cc_state/_toasts"
-    mkdir -p "$toast_dir"
-    # Filename prefix is the epoch so glob expansion sorts toasts chronologically.
-    local uniq="$(date +%s)_${RANDOM}_$$"
-    local toast_file="$toast_dir/${uniq}.toast"
-    printf '%s\n%s\n' "$expiry" "$msg" > "$toast_file.tmp" && mv "$toast_file.tmp" "$toast_file"
-
-    tmux refresh-client -S 2>/dev/null
-}
-
 state=""; new_started=""; new_prompt=""
-notif_title=""; notif_subtitle=""; notif_kind=""
 
 case "$event" in
     PostToolUse)
@@ -137,37 +87,16 @@ case "$event" in
         ;;
     Stop)
         state="idle"
-        prev_started=$(jq -r '.started_at // empty' <<<"$existing" 2>/dev/null)
-        project=$(basename "${cwd:-$(jq -r '.cwd // empty' <<<"$existing")}")
-        if [ -n "$prev_started" ]; then
-            dur=$(( $(date -u +%s) - $(epoch_of "$prev_started") ))
-            [ "$dur" -lt 0 ] && dur=0
-            notif_title="$project"
-            notif_subtitle="done in $(human_duration "$dur")"
-        else
-            notif_title="$project"
-            notif_subtitle="done"
-        fi
-        notif_kind="done"
         ;;
     Notification)
         msg=$(jq -r '.message // empty' <<<"$input" 2>/dev/null)
         lower=$(printf '%s' "$msg" | tr '[:upper:]' '[:lower:]')
-        project=$(basename "${cwd:-$(jq -r '.cwd // empty' <<<"$existing")}")
         case "$lower" in
-            *"waiting for your input"*|*"waiting for input"*)
-                exit 0
-                ;;
             *permission*|*approval*|*"choose an option"*)
                 state="waiting"
-                notif_title="$project"
-                notif_subtitle="Action required"
-                notif_kind="waiting"
                 ;;
             *)
-                notif_title="$project"
-                notif_subtitle="${msg:-Notification}"
-                notif_kind="generic"
+                exit 0
                 ;;
         esac
         ;;
@@ -175,11 +104,6 @@ case "$event" in
         exit 0
         ;;
 esac
-
-if [ -n "$notif_title" ]; then
-    notify "$notif_title" "$notif_subtitle"
-    tmux_notify "$notif_kind" "$notif_title" "$notif_subtitle"
-fi
 
 jq -c -n \
     --arg session_id   "$session_id" \
