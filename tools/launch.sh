@@ -22,8 +22,9 @@ case "$cmd" in
     dashboard)        exec "$bun_bin" "$dir/src/dashboard.ts" "$@" ;;
     msg)              exec "$bun_bin" "$dir/src/msg.ts" "$@" ;;
     layouts)          exec "$bun_bin" "$dir/src/layouts.ts" "$@" ;;
+    linkpick)         exec "$bun_bin" "$dir/src/linkpick.ts" "$@" ;;
     *)
-        echo "usage: launch.sh {dashboard|msg|layouts} [args...]" >&2
+        echo "usage: launch.sh {dashboard|msg|layouts|linkpick} [args...]" >&2
         exit 1
         ;;
 esac
