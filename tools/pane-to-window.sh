@@ -3,9 +3,17 @@ set -eu
 
 pane=${1:-$(tmux display -p '#{pane_id}')}
 origin=$(tmux display -p -t "$pane" '#{@origin_window}')
+nvim_pane=$(tmux display -p -t "$pane" '#{@nvim_pane}')
+
+close_lone_nvim() {
+    [ -n "$nvim_pane" ] || return 0
+    [ "$(tmux display -p -t "$nvim_pane" '#{window_panes}' 2>/dev/null)" = "1" ] || return 0
+    tmux kill-pane -t "$nvim_pane"
+}
 
 move_back() {
     tmux set -p -t "$pane" -u @origin_window
+    tmux set -p -t "$pane" -u @nvim_pane
 
     if [ "$origin" = "$(tmux display -p -t "$pane" '#{window_id}')" ]; then
         tmux display-message "pane-to-window: pane already is in its original window"
@@ -18,6 +26,7 @@ move_back() {
     fi
 
     tmux join-pane -h -s "$pane" -t "$origin"
+    close_lone_nvim
     tmux select-window -t "$origin"
     tmux select-pane -t "$pane"
 }
@@ -36,5 +45,6 @@ tmux set -w -t "$pane" @project "$dir"
 tmux set -w -t "$pane" automatic-rename off
 
 nvim_pane=$(tmux split-window -hb -P -F '#{pane_id}' -t "$pane" -c "$dir")
+tmux set -p -t "$pane" @nvim_pane "$nvim_pane"
 tmux send-keys -t "$nvim_pane" "v ." Enter
 tmux select-pane -t "$pane"
