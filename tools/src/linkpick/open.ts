@@ -1,4 +1,4 @@
-import { basename, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { openUrl, run } from "../shared/proc.ts";
 import type { FileTarget } from "./matches.ts";
 import { type NvimInstance, remoteExpr } from "./nvim.ts";
@@ -53,13 +53,5 @@ export const splitPane = async (pane: string, target: FileTarget) => {
   await newNvimPane(pane, await projectRoot(target.path), target);
 };
 
-export const splitWindow = async (pane: string, target: FileTarget) => {
-  const root = await projectRoot(target.path);
-  const { stdout } = await tmux("display-message", "-p", "-t", pane, "#{window_id}");
-  await tmux("set", "-p", "-t", pane, "@origin_window", stdout.trim());
-  await tmux("break-pane", "-s", pane, "-n", basename(root));
-  await tmux("set", "-w", "-t", pane, "@project", root);
-  await tmux("set", "-w", "-t", pane, "automatic-rename", "off");
-  const nvimPane = await newNvimPane(pane, root, target);
-  await tmux("set", "-p", "-t", pane, "@nvim_pane", nvimPane);
-};
+export const splitWindow = (pane: string, target: FileTarget) =>
+  run([join(import.meta.dir, "..", "..", "pane-to-window.sh"), pane, nvimCommand(target)]);
