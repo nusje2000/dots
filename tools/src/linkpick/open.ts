@@ -1,5 +1,6 @@
 import { dirname, join } from "node:path";
 import { openUrl, run } from "../shared/proc.ts";
+import { appUrl } from "./apps.ts";
 import type { FileTarget, NvimTarget } from "./matches.ts";
 import { type NvimInstance, remoteExpr } from "./nvim.ts";
 
@@ -29,7 +30,15 @@ const projectRoot = async (path: string) => {
   return ok ? stdout.trim() : dirname(path);
 };
 
+const openInApp = async (url: string) => {
+  const app = appUrl(url);
+  return app !== null && (await openUrl(app)).ok;
+};
+
 export const openLink = async (url: string) => {
+  if (await openInApp(url)) {
+    return undefined;
+  }
   const { ok } = await openUrl(url);
   return ok ? undefined : message(`linkpick: could not open ${url}`);
 };
