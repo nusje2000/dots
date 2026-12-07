@@ -47,4 +47,4 @@ tmux set -w -t "$pane" automatic-rename off
 nvim_pane=$(tmux split-window -hb -P -F '#{pane_id}' -t "$pane" -c "$dir")
 tmux set -p -t "$pane" @nvim_pane "$nvim_pane"
 tmux send-keys -t "$nvim_pane" "v ." Enter
-tmux select-pane -t "$pane"
+tmux select-pane -t "$nvim_pane"
