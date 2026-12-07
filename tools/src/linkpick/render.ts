@@ -1,4 +1,4 @@
-import type { Candidate, FileTarget } from "./matches.ts";
+import type { Candidate, FileTarget, NvimTarget } from "./matches.ts";
 import type { Cell, Row } from "./screen.ts";
 import { type State, targetLabel, visibleIndices } from "./state.ts";
 
@@ -48,7 +48,9 @@ const paintCells = (row: Row, marks: Map<string, string>) =>
 const fileLabel = (target: FileTarget) =>
   [target.path, target.line, target.col].filter((part) => part !== null).join(":");
 
-const itemLabel = (item: Candidate) => (item.target.kind === "file" ? fileLabel(item.target) : targetLabel(item));
+const nvimLabel = (target: NvimTarget) => (target.kind === "file" ? fileLabel(target) : `commit ${target.sha.slice(0, 12)}`);
+
+const itemLabel = (item: Candidate) => (item.target.kind === "url" ? targetLabel(item) : nvimLabel(item.target));
 
 const hint = (pairs: [string, string][]) =>
   pairs.map(([key, label]) => `${STATUS_KEY}${key}${STATUS} ${label}`).join("   ");
@@ -57,7 +59,7 @@ const statusParts = (state: State): { text: string; keys: string } => {
   const mode = state.mode;
   if (mode.kind === "noNvim") {
     return {
-      text: ` no nvim covers ${fileLabel(mode.target)}`,
+      text: ` no nvim covers ${nvimLabel(mode.target)}`,
       keys: hint([["w", "split view"], ["s", "split here"], ["esc", "back"]]),
     };
   }

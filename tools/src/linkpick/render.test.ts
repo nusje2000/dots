@@ -1,14 +1,17 @@
 import { describe, expect, it } from "bun:test";
-import { findCandidates } from "./matches.ts";
+import { type Candidate, findCandidates, type RawTarget } from "./matches.ts";
 import { bottomTop, CURRENT, follow, MATCH, render, statusRow } from "./render.ts";
 import { parseLine, toRows } from "./screen.ts";
 import { initialState, reduce } from "./state.ts";
 
 const strip = (s: string) => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
 
+const pathsAndUrls = (candidates: Candidate<RawTarget>[]): Candidate[] =>
+  candidates.flatMap((c) => (c.target.kind === "url" || c.target.kind === "file" ? [{ ...c, target: c.target }] : []));
+
 const setup = (lines: string[], width: number, height: number) => {
   const parsed = lines.map(parseLine);
-  return { rows: toRows(parsed, width), state: initialState(findCandidates(parsed)) };
+  return { rows: toRows(parsed, width), state: initialState(pathsAndUrls(findCandidates(parsed))) };
 };
 
 describe("render", () => {

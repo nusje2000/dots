@@ -4,7 +4,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { match } from "./shared/match.ts";
 import { run } from "./shared/proc.ts";
-import { type Candidate, findCandidates, type Target } from "./linkpick/matches.ts";
+import { type LinkConfig, refUrl } from "./linkpick/config.ts";
+import { loadConfig, type Repo, repoAt, verifyCommits } from "./linkpick/context.ts";
+import { type Candidate, type FileTarget, findCandidates, type NvimTarget, type RawTarget, type Target } from "./linkpick/matches.ts";
 import { canonical, chooseNvim, discoverNvims, resolvePath } from "./linkpick/nvim.ts";
 import { openInNvim, openLink, splitPane, splitWindow } from "./linkpick/open.ts";
 import { bottomTop, follow, render } from "./linkpick/render.ts";
@@ -45,34 +47,64 @@ const isFile = (path: string) => {
   }
 };
 
-const resolveTarget = (target: Target, info: PaneInfo): Target | null => {
-  if (target.kind === "url") {
-    return target;
-  }
-  if (REMOTE_COMMANDS.has(info.command)) {
+type Env = { info: PaneInfo; local: boolean; repo: Repo | null; config: LinkConfig; commits: Map<string, string> };
+
+const fileTarget = (target: FileTarget, env: Env): Target | null => {
+  if (!env.local) {
     return null;
   }
-  const path = resolvePath(target.path, info.cwd, homedir());
+  const path = resolvePath(target.path, env.info.cwd, homedir());
   return isFile(path) ? { ...target, path: canonical(path) } : null;
 };
 
-const resolveCandidates = (candidates: Candidate[], info: PaneInfo) =>
-  candidates.flatMap((candidate) => {
-    const target = resolveTarget(candidate.target, info);
+const commitTarget = (sha: string, env: Env): Target | null => {
+  const full = env.commits.get(sha);
+  return full && env.repo ? { kind: "commit", sha: full, root: env.repo.root, gitDir: env.repo.gitDir } : null;
+};
+
+const urlTarget = (url: string | null): Target | null => (url === null ? null : { kind: "url", url });
+
+const resolveTarget = (target: RawTarget, env: Env): Target | null =>
+  match(target, {
+    url: (url) => url,
+    file: (file) => fileTarget(file, env),
+    ref: (ref) => urlTarget(refUrl(ref, env.config)),
+    sha: ({ sha }) => commitTarget(sha, env),
+  });
+
+const rawShas = (candidates: Candidate<RawTarget>[]) => [
+  ...new Set(candidates.flatMap(({ target }) => (target.kind === "sha" ? [target.sha] : []))),
+];
+
+const environment = async (info: PaneInfo, candidates: Candidate<RawTarget>[]): Promise<Env> => {
+  const local = !REMOTE_COMMANDS.has(info.command);
+  const repo = await repoAt(info.cwd);
+  const config = await loadConfig(info.cwd, repo);
+  const commits = local && repo && config.commits ? await verifyCommits(repo, rawShas(candidates)) : new Map<string, string>();
+  return { info, local, repo, config, commits };
+};
+
+const resolveCandidates = async (candidates: Candidate<RawTarget>[], info: PaneInfo): Promise<Candidate[]> => {
+  const env = await environment(info, candidates);
+  return candidates.flatMap((candidate) => {
+    const target = resolveTarget(candidate.target, env);
     return target ? [{ ...candidate, target }] : [];
   });
+};
+
+const nvimScope = (target: NvimTarget) => (target.kind === "file" ? target.path : target.root);
 
 const capture = async (pane: string, info: PaneInfo) => {
   const { stdout } = await tmux("capture-pane", "-p", "-e", "-J", "-S", `-${HISTORY_LINES}`, "-t", pane);
   const lines = parseCapture(stdout);
-  return { rows: toRows(lines, info.width), items: resolveCandidates(findCandidates(lines), info) };
+  return { rows: toRows(lines, info.width), items: await resolveCandidates(findCandidates(lines), info) };
 };
 
 const start = async (pane: string, client: string) => {
   const info = await paneInfo(pane);
   const { items } = await capture(pane, info);
   if (items.length === 0) {
-    await tmux("display-message", "-c", client, "linkpick: no links or files in this pane");
+    await tmux("display-message", "-c", client, "linkpick: nothing to open in this pane");
     return;
   }
   await tmux(
@@ -97,17 +129,21 @@ const ui = async (pane: string, client: string) => {
     process.exit(0);
   };
 
+  const openInEditor = async (state: State, target: NvimTarget): Promise<State | null> => {
+    const nvim = chooseNvim(await discoverNvims(), nvimScope(target), info);
+    if (!nvim) {
+      return { ...state, mode: { kind: "noNvim", target } };
+    }
+    await openInNvim(nvim, target, client);
+    return null;
+  };
+
   const openItem = async (state: State, item: Candidate): Promise<State | null> => {
     if (item.target.kind === "url") {
       await openLink(item.target.url);
       return null;
     }
-    const nvim = chooseNvim(await discoverNvims(), item.target.path, info);
-    if (!nvim) {
-      return { ...state, mode: { kind: "noNvim", target: item.target } };
-    }
-    await openInNvim(nvim, item.target, client);
-    return null;
+    return openInEditor(state, item.target);
   };
 
   const perform = (state: State, effect: Effect): Promise<State | null> =>

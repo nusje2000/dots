@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import type { Tracker } from "./config.ts";
 import { findCandidates } from "./matches.ts";
 import { parseLine } from "./screen.ts";
 
@@ -30,6 +31,40 @@ describe("findCandidates", () => {
 
   it.each([["foo.tsx.bak"], ["version 1.2"], ["a.tsxy"]])("ignores %p", (line) => {
     expect(find(line)).toEqual([]);
+  });
+
+  it.each<[string, Tracker, string]>([
+    ["fixed in #123.", "github", "123"],
+    ["see (!42)", "gitlab", "42"],
+    ["RIOT-741: fix it", "linear", "RIOT-741"],
+    ["branch CU-86c0abc_fix-login", "clickup", "86c0abc"],
+    ["CU-123456 done", "clickup", "123456"],
+  ])("finds the reference in %p", (line, tracker, id) => {
+    expect(find(line).map((c) => c.target)).toEqual([{ kind: "ref", tracker, id }]);
+  });
+
+  it.each([["a1b2c3d"], ["commit 323208fb41ce3a32495f6c3bae2b5ad9f709a431 x"], ["(abc1234)"]])("finds the sha in %p", (line) => {
+    expect(find(line).map((c) => c.target.kind)).toEqual(["sha"]);
+  });
+
+  it.each([
+    ["&#123;"],
+    ["a#12"],
+    ["x!3"],
+    ["!=4"],
+    ["RIOT-741-title"],
+    ["riot-741"],
+    ["#ab12cd34"],
+    ["deadbeefcafe"],
+    ["1234567890"],
+    ["a1b2c3"],
+    ["src/a1b2c3d4/x"],
+  ])("finds no reference or sha in %p", (line) => {
+    expect(find(line)).toEqual([]);
+  });
+
+  it("does not read a url fragment as a github reference", () => {
+    expect(find("https://x.y/a#123").map((c) => c.target.kind)).toEqual(["url"]);
   });
 
   it("reports cell ranges and text", () => {

@@ -37,8 +37,8 @@ local function label_float(win, label)
     }, "LinkpickLabel")
 end
 
-local function hint_float(path)
-    local text = " " .. vim.fn.fnamemodify(path, ":~:.") .. "   a-z window   v vsplit   esc cancel "
+local function hint_float(label)
+    local text = " " .. label .. "   a-z window   v vsplit   esc cancel "
     return show(text, {
         relative = "editor",
         row = vim.o.lines - 3,
@@ -46,24 +46,44 @@ local function hint_float(path)
     }, "LinkpickHint")
 end
 
-local function open_in(win, path, line, col)
-    vim.api.nvim_set_current_win(win)
+local function edit(path)
     local ok, err = pcall(vim.cmd, "edit " .. vim.fn.fnameescape(path))
     if not ok then
         vim.notify(err, vim.log.levels.ERROR)
-        return
     end
-    if line > 0 then
-        pcall(vim.api.nvim_win_set_cursor, win, { line, math.max(col - 1, 0) })
-        vim.cmd("normal! zz")
+    return ok
+end
+
+local function open_file(path, line, col)
+    return function(win)
+        vim.api.nvim_set_current_win(win)
+        if edit(path) and line > 0 then
+            pcall(vim.api.nvim_win_set_cursor, win, { line, math.max(col - 1, 0) })
+            vim.cmd("normal! zz")
+        end
     end
 end
 
-local function pick(path, line, col)
+function M.show_commit(sha, git_dir)
+    if vim.fn.exists("*FugitiveFind") == 0 then
+        vim.notify("linkpick: vim-fugitive is needed to show commits", vim.log.levels.ERROR)
+        return
+    end
+    edit(vim.fn.FugitiveFind(sha, git_dir))
+end
+
+local function open_commit(sha, git_dir)
+    return function(win)
+        vim.api.nvim_set_current_win(win)
+        M.show_commit(sha, git_dir)
+    end
+end
+
+local function pick(label, open)
     vim.cmd("stopinsert")
     local wins = target_windows()
     local by_label = {}
-    local floats = { hint_float(path) }
+    local floats = { hint_float(label) }
     for i, win in ipairs(wins) do
         local label = LABELS:sub(i, i)
         if label ~= "" then
@@ -81,18 +101,25 @@ local function pick(path, line, col)
     end
     if key == "v" then
         vim.cmd("botright vsplit")
-        open_in(vim.api.nvim_get_current_win(), path, line, col)
+        open(vim.api.nvim_get_current_win())
         return
     end
     local win = by_label[key:lower()]
     if win then
-        open_in(win, path, line, col)
+        open(win)
     end
 end
 
 function M.open(path, line, col)
     vim.schedule(function()
-        pick(path, line, col)
+        pick(vim.fn.fnamemodify(path, ":~:."), open_file(path, line, col))
+    end)
+    return ""
+end
+
+function M.open_commit(sha, git_dir)
+    vim.schedule(function()
+        pick("commit " .. sha:sub(1, 12), open_commit(sha, git_dir))
     end)
     return ""
 end

@@ -1,6 +1,7 @@
-import type { Candidate, FileTarget } from "./matches.ts";
+import { match } from "../shared/match.ts";
+import type { Candidate, NvimTarget, Target } from "./matches.ts";
 
-export type Mode = { kind: "browse" } | { kind: "filter" } | { kind: "noNvim"; target: FileTarget };
+export type Mode = { kind: "browse" } | { kind: "filter" } | { kind: "noNvim"; target: NvimTarget };
 
 export type State = { items: Candidate[]; current: number; query: string; mode: Mode };
 
@@ -8,8 +9,8 @@ export type Effect =
   | { kind: "none" }
   | { kind: "quit" }
   | { kind: "open"; item: Candidate }
-  | { kind: "splitWindow"; target: FileTarget }
-  | { kind: "splitPane"; target: FileTarget };
+  | { kind: "splitWindow"; target: NvimTarget }
+  | { kind: "splitPane"; target: NvimTarget };
 
 type Step = { state: State; effect: Effect };
 
@@ -32,7 +33,13 @@ const KEY_TOKEN = /\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b|[\s\S]/gu;
 
 export const decodeKeys = (chunk: string): string[] => Array.from(chunk.matchAll(KEY_TOKEN), ([token]) => NAMED[token] ?? token);
 
-export const targetLabel = (item: Candidate) => (item.target.kind === "url" ? item.target.url : item.target.path);
+const labels: { [K in Target["kind"]]: (target: Extract<Target, { kind: K }>) => string } = {
+  url: ({ url }) => url,
+  file: ({ path }) => path,
+  commit: ({ sha }) => sha,
+};
+
+export const targetLabel = (item: Candidate) => match(item.target, labels);
 
 const isVisible = (query: string) => (item: Candidate) =>
   query === "" || `${item.text}\n${targetLabel(item)}`.toLowerCase().includes(query.toLowerCase());
@@ -110,7 +117,7 @@ const reduceFilter = (state: State, key: string): Step => {
   return key.length === 1 && key >= " " ? stay(snap({ ...state, query: state.query + key })) : stay(state);
 };
 
-const reduceNoNvim = (state: State, target: FileTarget, key: string): Step => {
+const reduceNoNvim = (state: State, target: NvimTarget, key: string): Step => {
   const back: State = { ...state, mode: { kind: "browse" } };
   const actions: Record<string, () => Step> = {
     w: () => ({ state, effect: { kind: "splitWindow", target } }),
