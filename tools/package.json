@@ -2,10 +2,9 @@
   "name": "tmux-tools",
   "version": "1.0.0",
   "private": true,
-  "description": "Bun-powered tmux popups: session switcher and PR/issue dashboard.",
+  "description": "Bun-powered tmux popups: PR/issue dashboard, chat line and layout picker.",
   "type": "module",
   "scripts": {
-    "session-switcher": "bun src/session-switcher.ts",
     "dashboard": "bun src/dashboard.ts"
   },
   "devDependencies": {

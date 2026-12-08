@@ -1,0 +1,77 @@
+# AGENTS.md
+
+This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+
+## Repository Overview
+
+Personal dotfiles repository for macOS, Linux (Pop!OS), and WSL. Manages configuration for Neovim, Tmux, Zsh, Alacritty, and development tools (PHP, Node, Rust).
+
+## Installation Commands
+
+```bash
+# Full installation (interactive)
+./bin/update.sh
+
+# Unattended installation (auto-yes)
+./bin/update.sh -y
+
+# Verbose output
+./bin/update.sh -v
+
+# Individual tool setup
+./bin/setup_nvim.sh
+./bin/setup_php.sh
+./bin/setup_node.sh
+./bin/setup_zsh.sh
+```
+
+## Architecture
+
+### Directory Structure
+
+- `bin/` - Setup scripts orchestrated by `update.sh`
+  - `functions.sh` - Shared utilities (OS detection, package installation helpers)
+  - `setup_*.sh` - Individual tool installers
+- `nvim/` - Neovim configuration (Lua-based)
+  - `init.lua` - Entry point
+  - `lua/nusje2000/packer.lua` - Plugin definitions
+  - `lua/nusje2000/remap.lua` - Key mappings
+  - `after/plugin/lsp.lua` - LSP configuration
+- `shell/` - Shell configuration (.zshrc, .aliases, ide.sh)
+- `tmux/` - Tmux configuration with tmux2k theme
+- `alacritty/` - Terminal emulator config
+- `phpactor/` - PHP LSP with PHPCS, PHPStan, XDebug
+
+### Configuration Pattern
+
+All configuration files are symlinked from `~/.config/` to this repository using `link_file()` from `functions.sh`.
+
+### IDE Command
+
+The `ide.sh` script works in one long-lived tmux session (`$IDE_SESSION`, default `main`), created on first use. By default it cds the current pane to the project (only when that pane runs a shell); ctrl-n in the picker jumps to the project's window or opens one. Windows are matched by their `@project` option (the project path), not by name:
+
+```bash
+ide                        # fzf picker: enter cds the current pane, ctrl-n jumps to or opens the project's window
+ide <project-name>         # cd the current pane to a project in ~/projects/
+ide new <project-name>     # Create new project from template
+ide git@github.com/...     # Clone and open repository
+```
+
+Tmux: `prefix f` opens the picker in a popup, `prefix b` moves the current pane to its own window with nvim on the left and again back to its original spot (`tools/pane-to-window.sh` saves the origin window's layout and the pane's neighbour as pane options), `M-1..9` jumps to a window, `prefix u` opens linkpick (`tools/src/linkpick.ts`): an overlay that marks URLs, OSC 8 links and existing code files in the pane, `j`/`k` moves, `/` filters, enter opens URLs in the browser and files in the nvim whose cwd is the deepest ancestor of the file (its window picker comes from `nvim/lua/nusje2000/linkpick.lua`, `v` vsplits); with no such nvim it offers split view (`w`) or split here (`s`). It also marks commit hashes that exist in the pane's repo (opened in nvim via fugitive's `FugitiveFind`, so the nvim's cwd only matters for picking it) and references it turns into URLs: `#123` GitHub PR, `!123` GitLab MR, `KEY-123` Linear issue, `CU-abc123` ClickUp task. Any `linear.app` or `app.clickup.com` URL opens in the desktop app through its `linear://` / `clickup://` scheme (`tools/src/linkpick/apps.ts`), falling back to the browser when `open` cannot hand the scheme to anything. The `.nut.conf` below configures them: `github=` / `gitlab=` (`[host/]group/repo`; default is the `origin` remote when it is on github.com or a gitlab host; `off` disables), `linear=` (workspace slug; without it Linear stays off) with optional `linear_teams=` (comma-separated keys, otherwise any `KEY-123`), and `clickup=` / `commits=` (on unless `off`). tmux-fzf-url sits on `prefix U`. The window name carries a Claude badge (`●` running, `⏸` waiting, `✻` delegating) from the `@cc_state` window option that `claude/cc_tmux_status.sh` sets.
+
+The status bar only lists windows (status-left and status-right are emptied after tmux2k builds them); each pane's top border is its status line (window, title, git status of the pane's own directory; the active pane also shows Claude usage; the chat line has no display, use `prefix Enter` for its history). Border formats only read pane options: `#()` jobs in borders only refresh with the status timer, so `tools/pane-bar.sh daemon` (started from `.tmux.conf`, one per server, `restart` after editing it) polls every 3s and writes `@nut_color`, `@nut_text`, `@nut_prefix`, `@nut_git` per pane. A `.nut.conf` (globally git-ignored) in the pane's directory, its main worktree, or any parent sets `color=` (`#rrggbb`, `colourN` or a name) , `text=` (active segment text colour, default black or white by background brightness) and `prefix=` (any text, e.g. an icon); the fallback colour is `@nut_default_color`.
+
+### Neovim LSP Keybindings
+
+- `gr` - Show references
+- `gd` - Go to definition
+- `gD` - Go to declaration
+- `gi` - Go to implementation
+- `F2` - Rename symbol
+- `F3` - Format document
+- `F4` - Code actions
+- `g?` - Show diagnostics
+
+### Platform Detection
+
+Scripts use `is_wsl()`, `is_osx()` from `functions.sh` to apply platform-specific configuration. macOS uses Homebrew; Linux uses apt.

@@ -133,3 +133,4 @@ if [ -z "$AGENT_BROWSER_SESSION" ]; then
     export AGENT_BROWSER_SESSION=$(/usr/bin/uuidgen | tr -d '-' | head -c 6)
 fi
 
+eval "$(mise activate zsh)"

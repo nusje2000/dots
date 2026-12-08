@@ -18,7 +18,8 @@ fi
 mkdir -p "$HOME/.claude/cc_state"
 link_file "$PROJECT_DIR/claude/cc_hook.sh"        "$HOME/.claude/cc_hook.sh"
 link_file "$PROJECT_DIR/claude/cc_tmux_status.sh" "$HOME/.claude/cc_tmux_status.sh"
-link_file "$PROJECT_DIR/claude/cc_picker.sh"      "$HOME/.claude/cc_picker.sh"
+link_file "$PROJECT_DIR/claude/cc_pane_border.sh" "$HOME/.claude/cc_pane_border.sh"
+link_file "$PROJECT_DIR/claude/cc_usage_status.sh" "$HOME/.claude/cc_usage_status.sh"
 
 if ! command_exists agent-browser; then
     loading "Installing agent-browser..."
@@ -30,6 +31,8 @@ fi
 
 link_file "$PROJECT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 link_file "$PROJECT_DIR/claude/global-claude.md" "$HOME/.claude/CLAUDE.md"
+link_file "$PROJECT_DIR/claude/output-styles" "$HOME/.claude/output-styles"
+link_file "$PROJECT_DIR/claude/references" "$HOME/.claude/references"
 
 function claude_mcp_exists() {
     NAME=$1

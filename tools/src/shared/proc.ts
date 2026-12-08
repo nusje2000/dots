@@ -2,10 +2,11 @@
 
 export async function run(
   cmd: string[],
-  opts: { cwd?: string; timeoutMs?: number } = {},
+  opts: { cwd?: string; timeoutMs?: number; stdin?: string } = {},
 ): Promise<{ stdout: string; ok: boolean }> {
   try {
-    const proc = Bun.spawn(cmd, { cwd: opts.cwd, stdout: "pipe", stderr: "ignore" });
+    const stdin = opts.stdin === undefined ? "ignore" : new Blob([opts.stdin]);
+    const proc = Bun.spawn(cmd, { cwd: opts.cwd, stdin, stdout: "pipe", stderr: "ignore" });
     let timedOut = false;
     const timer = opts.timeoutMs
       ? setTimeout(() => { timedOut = true; proc.kill(); }, opts.timeoutMs)

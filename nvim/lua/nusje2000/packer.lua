@@ -123,6 +123,8 @@ return require('packer').startup(function(use)
         end,
     })
 
+    use('mfussenegger/nvim-lint')
+
     -- php debugger
     use('mfussenegger/nvim-dap')
     use('rcarriga/nvim-dap-ui')
