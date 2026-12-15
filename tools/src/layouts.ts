@@ -1,14 +1,17 @@
 #!/usr/bin/env bun
-// Layout picker: lists tmux's preset layouts with an ASCII preview of the current
-// window's panes arranged in each one. Enter applies the highlighted layout.
+// Layout picker: lists tmux's even and tiled presets plus a computed two-row grid,
+// with an ASCII preview of the current window's panes arranged in each one.
+// Enter applies the highlighted layout; --apply <name> [window] applies one directly.
 
 import { run } from "./shared/proc.ts";
-import { DIM, RESET, YELLOW, dim } from "./shared/ansi.ts";
+import { DIM, RESET, dim } from "./shared/ansi.ts";
 import { displayMessage } from "./shared/fzf.ts";
+import { twoRows } from "./layouts/custom.ts";
+import { equalize, parseLayout, raise, type Tree } from "./layouts/tree.ts";
 
 type Rect = { x0: number; y0: number; x1: number; y1: number };
-type Ctx = { panes: number; width: number; height: number; mainWidth: number; mainHeight: number };
-type Layout = { name: string; key: string; about: string; rects: (n: number, box: Rect, ctx: Ctx) => Rect[] };
+type Ctx = { panes: number; width: number; height: number; paneIds: number[]; tree: Tree };
+type Layout = { name: string; key: string; about: string; rects: (n: number, box: Rect, tree: Tree) => Rect[]; spec: (ctx: Ctx) => string };
 
 const DEMO_PANES = 4;
 const HEADER_LINES = 3;
@@ -20,26 +23,6 @@ const columns = (box: Rect, k: number): Rect[] =>
 
 const rows = (box: Rect, k: number): Rect[] =>
   cuts(box.y0, box.y1, k).slice(0, -1).map((y0, i, ys) => ({ ...box, y0, y1: ys[i + 1] ?? box.y1 }));
-
-const at = (a: number, b: number, fraction: number) => a + Math.round(fraction * (b - a));
-
-const mainVertical = (mirrored: boolean) => (n: number, box: Rect, ctx: Ctx): Rect[] => {
-  if (n === 1) {
-    return [box];
-  }
-  const x = at(box.x0, box.x1, mirrored ? 1 - ctx.mainWidth : ctx.mainWidth);
-  const main = mirrored ? { ...box, x0: x } : { ...box, x1: x };
-  return [main, ...rows(mirrored ? { ...box, x1: x } : { ...box, x0: x }, n - 1)];
-};
-
-const mainHorizontal = (mirrored: boolean) => (n: number, box: Rect, ctx: Ctx): Rect[] => {
-  if (n === 1) {
-    return [box];
-  }
-  const y = at(box.y0, box.y1, mirrored ? 1 - ctx.mainHeight : ctx.mainHeight);
-  const main = mirrored ? { ...box, y0: y } : { ...box, y1: y };
-  return [main, ...columns(mirrored ? { ...box, y1: y } : { ...box, y0: y }, n - 1)];
-};
 
 // Matches tmux: rows grow before columns, and a short last row keeps the grid's
 // column widths with its final pane stretched to the right edge.
@@ -53,14 +36,42 @@ const tiled = (n: number, box: Rect): Rect[] => {
   });
 };
 
+const twoRowRects = (n: number, box: Rect): Rect[] => {
+  if (n === 1) {
+    return [box];
+  }
+  const [top, bottom] = rows(box, 2);
+  return [...columns(top, Math.ceil(n / 2)), ...columns(bottom, Math.floor(n / 2))];
+};
+
+const treeRects = (tree: Tree, box: Rect): Rect[] => {
+  if (tree.kind === "pane") {
+    return [box];
+  }
+  const boxes = tree.kind === "leftright" ? columns(box, tree.children.length) : rows(box, tree.children.length);
+  return tree.children.flatMap((child, i) => treeRects(child, boxes[i]));
+};
+
+const preset = (name: string) => () => name;
+
 const LAYOUTS: Layout[] = [
-  { name: "even-horizontal", key: "M-1", about: "All panes side by side, equal width.", rects: (n, box) => columns(box, n) },
-  { name: "even-vertical", key: "M-2", about: "All panes stacked, equal height.", rects: (n, box) => rows(box, n) },
-  { name: "main-horizontal", key: "M-3", about: "Pane 1 wide on top, the rest side by side below.", rects: mainHorizontal(false) },
-  { name: "main-vertical", key: "M-4", about: "Pane 1 tall on the left, the rest stacked on the right.", rects: mainVertical(false) },
-  { name: "tiled", key: "M-5", about: "A grid, as square as the pane count allows.", rects: tiled },
-  { name: "main-horizontal-mirrored", key: "M-6", about: "Pane 1 wide at the bottom, the rest side by side above.", rects: mainHorizontal(true) },
-  { name: "main-vertical-mirrored", key: "M-7", about: "Pane 1 tall on the right, the rest stacked on the left.", rects: mainVertical(true) },
+  {
+    name: "equalize",
+    key: "M-4",
+    about: "Keeps the current splits, every row and column at an equal share.",
+    rects: (_, box, tree) => treeRects(tree, box),
+    spec: (ctx) => equalize(ctx.width, ctx.height, ctx.tree),
+  },
+  { name: "even-horizontal", key: "M-1", about: "All panes side by side, equal width.", rects: (n, box) => columns(box, n), spec: preset("even-horizontal") },
+  { name: "even-vertical", key: "M-2", about: "All panes stacked, equal height.", rects: (n, box) => rows(box, n), spec: preset("even-vertical") },
+  {
+    name: "two-rows",
+    key: "M-3",
+    about: "Two rows of side-by-side panes, the extra pane on top.",
+    rects: twoRowRects,
+    spec: (ctx) => twoRows(ctx.width, ctx.height, ctx.paneIds),
+  },
+  { name: "tiled", key: "M-5", about: "A grid, as square as the pane count allows.", rects: tiled, spec: preset("tiled") },
 ];
 
 const UP = 1;
@@ -78,7 +89,7 @@ const GLYPHS: Record<number, string> = {
 
 const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-function draw(rects: Rect[], width: number, height: number, highlightMain: boolean): string {
+function draw(rects: Rect[], width: number, height: number): string {
   const masks = Array.from({ length: height }, () => new Array<number>(width).fill(0));
   const hline = (y: number, x0: number, x1: number) =>
     span(x0, x1).forEach((x) => { masks[y][x] |= (x > x0 ? LEFT : 0) | (x < x1 ? RIGHT : 0); });
@@ -100,7 +111,7 @@ function draw(rects: Rect[], width: number, height: number, highlightMain: boole
     if (x1 - x0 <= label.length || y1 - y0 < 2) {
       return;
     }
-    const shown = `${RESET}${highlightMain && i === 0 ? YELLOW : ""}${label}${RESET}${DIM}`;
+    const shown = `${RESET}${label}${RESET}${DIM}`;
     cells[y].splice(x, label.length, shown, ...new Array(label.length - 1).fill(""));
   });
   return cells.map((row) => dim(row.join(""))).join("\n");
@@ -118,25 +129,25 @@ function preview(layout: Layout, ctx: Ctx): string {
   const panes = ctx.panes > 1 ? ctx.panes : DEMO_PANES;
   const { width, height } = fit(ctx, cols, lines);
   const note = ctx.panes > 1 ? `${panes} panes` : `${panes} panes shown, this window has only 1`;
-  const art = draw(layout.rects(panes, { x0: 0, y0: 0, x1: width - 1, y1: height - 1 }, ctx), width, height, layout.name.startsWith("main"));
+  const art = draw(layout.rects(panes, { x0: 0, y0: 0, x1: width - 1, y1: height - 1 }, ctx.tree), width, height);
   return [layout.about, dim(`${note}  prefix ${layout.key}`), "", art].join("\n");
 }
 
-// main-pane-width/height are cells ("80") or a percentage ("60%"); clamped so the
-// drawing keeps room for the other panes.
-const fraction = (raw: string, total: number) => {
-  const value = raw.endsWith("%") ? Number.parseFloat(raw) / 100 : Number.parseFloat(raw) / total;
-  return Math.min(0.85, Math.max(0.15, Number.isFinite(value) ? value : 0.5));
-};
-
-async function context(): Promise<Ctx> {
-  const [info, mainW, mainH] = await Promise.all([
-    run(["tmux", "display-message", "-p", "#{window_panes} #{window_width} #{window_height}"]),
-    run(["tmux", "show-options", "-gwv", "main-pane-width"]),
-    run(["tmux", "show-options", "-gwv", "main-pane-height"]),
+async function context(target: string[]): Promise<Ctx> {
+  const [info, panes] = await Promise.all([
+    run(["tmux", "display-message", "-p", ...target, "#{window_width} #{window_height} #{window_layout}"]),
+    run(["tmux", "list-panes", ...target, "-F", "#{pane_id}"]),
   ]);
-  const [panes, width, height] = info.stdout.trim().split(" ").map(Number);
-  return { panes, width, height, mainWidth: fraction(mainW.stdout.trim(), width), mainHeight: fraction(mainH.stdout.trim(), height) };
+  const [width, height, layout] = info.stdout.trim().split(" ");
+  const paneIds = panes.stdout.split("\n").filter(Boolean).map((id) => Number(id.slice(1)));
+  const parsed = parseLayout(layout ?? "");
+  const tree = parsed.ok ? parsed.value : raise(`cannot parse window layout: ${parsed.error}`);
+  return { panes: paneIds.length, width: Number(width), height: Number(height), paneIds, tree };
+}
+
+async function apply(layout: Layout, target: string[]) {
+  const result = await run(["tmux", "select-layout", ...target, layout.spec(await context(target))]);
+  await (result.ok ? Promise.resolve() : displayMessage(`select-layout ${layout.name} failed`));
 }
 
 const byName = (name: string) => LAYOUTS.find((l) => l.name === name);
@@ -148,7 +159,14 @@ if (process.argv[2] === "--preview") {
   process.exit(0);
 }
 
-const ctx = await context();
+if (process.argv[2] === "--apply") {
+  const layout = byName(process.argv[3] ?? "");
+  const window = process.argv[4];
+  await (layout ? apply(layout, window ? ["-t", window] : []) : displayMessage(`unknown layout ${process.argv[3]}`));
+  process.exit(0);
+}
+
+const ctx = await context([]);
 const keyW = Math.max(...LAYOUTS.map((l) => l.name.length));
 const list = LAYOUTS.map((l) => `${l.name}\t${l.name.padEnd(keyW)}  ${dim(l.key)}`).join("\n");
 const self = `'${process.execPath}' '${import.meta.path}'`;
@@ -167,9 +185,8 @@ const fzf = Bun.spawn(
 fzf.stdin.write(list);
 fzf.stdin.end();
 
-const name = (await new Response(fzf.stdout).text()).split("\t")[0].trim();
+const chosen = byName((await new Response(fzf.stdout).text()).split("\t")[0].trim());
 
-if (name) {
-  const result = await run(["tmux", "select-layout", name]);
-  await (result.ok ? Promise.resolve() : displayMessage(`select-layout ${name} failed`));
+if (chosen) {
+  await apply(chosen, []);
 }
