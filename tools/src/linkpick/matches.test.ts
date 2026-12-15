@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import type { Tracker } from "./config.ts";
-import { findCandidates } from "./matches.ts";
+import { type Choice, findCandidates, fromChoices, isPreviewable } from "./matches.ts";
 import { parseLine } from "./screen.ts";
 
 const ESC = "\x1b";
@@ -25,6 +25,8 @@ describe("findCandidates", () => {
     ["~/x/y.tsx", "~/x/y.tsx", null, null],
     ["/abs/path/file.json:1", "/abs/path/file.json", 1, null],
     ["edit init.lua now", "init.lua", null, null],
+    ["saved to ~/Downloads/report.pdf", "~/Downloads/report.pdf", null, null],
+    ["screenshot ./shots/home.png.", "./shots/home.png", null, null],
   ])("finds the file in %p", (line, path, lineNo, col) => {
     expect(find(line).map((c) => c.target)).toEqual([{ kind: "file", path, line: lineNo, col }]);
   });
@@ -36,7 +38,13 @@ describe("findCandidates", () => {
   it.each<[string, Tracker, string]>([
     ["fixed in #123.", "github", "123"],
     ["see (!42)", "gitlab", "42"],
+    ["merged PR 123 today", "github", "123"],
+    ["PR #77", "github", "77"],
+    ["see MR 42.", "gitlab", "42"],
+    ["MR !9", "gitlab", "9"],
     ["RIOT-741: fix it", "linear", "RIOT-741"],
+    ["maarten/riot-741-fix-login", "linear", "riot-741"],
+    ["see Riot-12.", "linear", "Riot-12"],
     ["branch CU-86c0abc_fix-login", "clickup", "86c0abc"],
     ["CU-123456 done", "clickup", "123456"],
   ])("finds the reference in %p", (line, tracker, id) => {
@@ -52,8 +60,8 @@ describe("findCandidates", () => {
     ["a#12"],
     ["x!3"],
     ["!=4"],
-    ["RIOT-741-title"],
-    ["riot-741"],
+    ["RIOT-741-2"],
+    ["feature-riot-741"],
     ["#ab12cd34"],
     ["deadbeefcafe"],
     ["1234567890"],
@@ -61,6 +69,22 @@ describe("findCandidates", () => {
     ["src/a1b2c3d4/x"],
   ])("finds no reference or sha in %p", (line) => {
     expect(find(line)).toEqual([]);
+  });
+
+  it.each([
+    ["mail jane.doe+tag@example.co.uk now", "jane.doe+tag@example.co.uk"],
+    ["Author: Maarten <m@riotbyte.com>", "m@riotbyte.com"],
+    ["ping a_b@sub.domain.dev.", "a_b@sub.domain.dev"],
+  ])("finds the email in %p", (line, address) => {
+    expect(find(line).map((c) => c.target)).toEqual([{ kind: "email", address }]);
+  });
+
+  it.each([["lodash@4.17.21"], ["node_modules/@types/x"], ["git@github.com:o/r"]])("finds no email in %p", (line) => {
+    expect(find(line).map((c) => c.target.kind)).not.toContain("email");
+  });
+
+  it.each([["APR 12"], ["xPR 3"], ["PR 12a"]])("finds no PR or MR reference in %p", (line) => {
+    expect(find(line).map((c) => c.text)).not.toContain(line);
   });
 
   it("does not read a url fragment as a github reference", () => {
@@ -96,5 +120,29 @@ describe("findCandidates", () => {
       [0, 5],
       [1, 0],
     ]);
+  });
+});
+
+describe("isPreviewable", () => {
+  it.each([
+    ["a/report.pdf", true],
+    ["photo.jpeg", true],
+    ["scan.tiff", true],
+    ["src/foo.ts", false],
+    ["Makefile", false],
+  ])("classifies %p", (path, expected) => {
+    expect(isPreviewable(path)).toBe(expected);
+  });
+});
+
+describe("fromChoices", () => {
+  const choice = (label: string): Choice => ({ label, target: { kind: "preview", path: `/r/${label}` } });
+
+  it.each<[Choice[], ReturnType<typeof fromChoices>]>([
+    [[], null],
+    [[choice("a.pdf")], { kind: "preview", path: "/r/a.pdf" }],
+    [[choice("a.pdf"), choice("b/a.pdf")], { kind: "choice", options: [choice("a.pdf"), choice("b/a.pdf")] }],
+  ])("collapses %#", (choices, expected) => {
+    expect(fromChoices(choices)).toEqual(expected);
   });
 });

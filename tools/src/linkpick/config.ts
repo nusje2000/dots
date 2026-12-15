@@ -106,13 +106,16 @@ export const buildConfig = (conf: Map<string, string>, remote: Forge | null): Li
 
 const forgeUrl = (forge: Forge) => `https://${forge.host}/${forge.path}`;
 
-const linearAllows = (config: Linear, id: string) => config.teams === null || config.teams.has(id.split("-")[0]);
+const isUpper = (id: string) => id === id.toUpperCase();
+
+const linearAllows = (config: Linear, id: string) =>
+  config.teams === null ? isUpper(id) : config.teams.has(id.split("-")[0].toUpperCase());
 
 const refUrls: Record<Tracker, (id: string, config: LinkConfig) => string | null> = {
   github: (id, { github }) => github && `${forgeUrl(github)}/pull/${id}`,
   gitlab: (id, { gitlab }) => gitlab && `${forgeUrl(gitlab)}/-/merge_requests/${id}`,
   linear: (id, config) =>
-    config.linear && linearAllows(config.linear, id) ? `https://linear.app/${config.linear.workspace}/issue/${id}` : null,
+    config.linear && linearAllows(config.linear, id) ? `https://linear.app/${config.linear.workspace}/issue/${id.toUpperCase()}` : null,
   clickup: (id, { clickup }) => (clickup ? `https://app.clickup.com/t/${id}` : null),
 };
 

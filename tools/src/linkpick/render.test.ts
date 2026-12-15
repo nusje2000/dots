@@ -43,7 +43,7 @@ describe("render", () => {
   it("explains the split choices when no nvim covers the file", () => {
     const { rows, state } = setup(["a.ts", "", "", ""], 80, 4);
     const target = { kind: "file" as const, path: "/x/a.ts", line: 3, col: null };
-    const frame = render(rows, { ...state, mode: { kind: "noNvim", target } }, 80, 4, 0);
+    const frame = render(rows, { ...state, mode: { kind: "noNvim", target, keep: false } }, 80, 4, 0);
     expect(strip(frame)).toContain("no nvim covers /x/a.ts:3");
   });
 

@@ -43,6 +43,19 @@ export const openLink = async (url: string) => {
   return ok ? undefined : message(`linkpick: could not open ${url}`);
 };
 
+const clipboardCommand = () => (process.platform === "darwin" ? ["pbcopy"] : ["tmux", "load-buffer", "-w", "-"]);
+
+export const copyToClipboard = async (text: string) => {
+  await tmux("set-buffer", "--", text);
+  const { ok } = await run(clipboardCommand(), { stdin: text });
+  return message(ok ? `linkpick: copied ${text}` : `linkpick: could not copy ${text}`);
+};
+
+export const openPreview = async (path: string) => {
+  const { ok } = await run(process.platform === "darwin" ? ["open", "-a", "Preview", path] : ["xdg-open", path]);
+  return ok ? undefined : message(`linkpick: could not open ${path}`);
+};
+
 const remoteCall = (target: NvimTarget) =>
   target.kind === "file"
     ? `luaeval('require("nusje2000.linkpick").open(_A[1], _A[2], _A[3])', ${JSON.stringify([target.path, target.line ?? 0, target.col ?? 0])})`

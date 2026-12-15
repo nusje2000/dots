@@ -3,17 +3,42 @@ import { type Cell, plainText } from "./screen.ts";
 
 export type UrlTarget = { kind: "url"; url: string };
 
+export type EmailTarget = { kind: "email"; address: string };
+
 export type FileTarget = { kind: "file"; path: string; line: number | null; col: number | null };
 
 export type CommitTarget = { kind: "commit"; sha: string; root: string; gitDir: string };
 
+export type PreviewTarget = { kind: "preview"; path: string };
+
 export type NvimTarget = FileTarget | CommitTarget;
 
-export type Target = UrlTarget | NvimTarget;
+export type PathTarget = FileTarget | PreviewTarget;
+
+export type Choice = { label: string; target: PathTarget };
+
+export type ChoiceTarget = { kind: "choice"; options: [Choice, Choice, ...Choice[]] };
+
+export type OpenTarget = UrlTarget | EmailTarget | PreviewTarget | NvimTarget;
+
+export type Target = OpenTarget | ChoiceTarget;
+
+export const fromChoices = (choices: Choice[]): PathTarget | ChoiceTarget | null => {
+  const [first, second, ...rest] = choices;
+  if (!first) {
+    return null;
+  }
+  return second ? { kind: "choice", options: [first, second, ...rest] } : first.target;
+};
+
+export const isNvimTarget = (target: Target): target is NvimTarget => target.kind === "file" || target.kind === "commit";
 
 export type ShaTarget = { kind: "sha"; sha: string };
 
-export type RawTarget = UrlTarget | FileTarget | Ref | ShaTarget;
+export type RawTarget = UrlTarget | EmailTarget | FileTarget | Ref | ShaTarget;
+
+export const fileLabel = (target: FileTarget) =>
+  [target.path, target.line, target.col].filter((part) => part !== null).join(":");
 
 export type Candidate<T = Target> = { line: number; start: number; end: number; text: string; target: T };
 
@@ -22,18 +47,28 @@ const EXTENSIONS = [
   "yml", "yaml", "toml", "sh", "zsh", "bash", "css", "scss", "html", "vue", "svelte", "gleam",
   "cs", "java", "kt", "rb", "c", "h", "cpp", "hpp", "sql", "tf", "graphql", "gql", "txt", "conf",
   "ex", "exs", "xml", "ini", "lock", "neon", "dist",
-].join("|");
+];
+
+const PREVIEW_EXTENSIONS = ["pdf", "png", "jpg", "jpeg", "gif", "webp", "heic", "heif", "tif", "tiff", "bmp"];
+
+const EXTENSION_RE = [...EXTENSIONS, ...PREVIEW_EXTENSIONS].join("|");
+
+export const isPreviewable = (path: string) => PREVIEW_EXTENSIONS.includes(path.split(".").pop() ?? "");
 
 const URL_RE = /\b(?:https?|ftp|file):\/\/[^\s<>"'`]+/g;
 
+const EMAIL_RE = /(?<![\w.+%-])[\w.+%-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w@/-]|[.:]\w)/g;
+
 const FILE_RE = new RegExp(
-  `(?<![\\w./~@+-])((?:~|\\.{1,2})?/?(?:[\\w.@+-]+/)*[\\w.@+-]*[\\w-]\\.(?:${EXTENSIONS}))(?::(\\d+)(?::(\\d+))?)?(?![\\w/.]*\\w)`,
+  `(?<![\\w./~@+-])((?:~|\\.{1,2})?/?(?:[\\w.@+-]+/)*[\\w.@+-]*[\\w-]\\.(?:${EXTENSION_RE}))(?::(\\d+)(?::(\\d+))?)?(?![\\w/.]*\\w)`,
   "g",
 );
 
 const REF_PATTERNS: [Tracker, RegExp][] = [
   ["clickup", /(?<![\w-])CU-([0-9a-z]+)(?![0-9a-z])/g],
-  ["linear", /(?<![\w-])([A-Z][A-Z0-9]{1,9}-\d+)(?![\w-])/g],
+  ["linear", /(?<![\w-])([A-Za-z][A-Za-z0-9]{1,9}-\d+)(?!\w)(?!-\d)/g],
+  ["github", /(?<![\w-])PR #?(\d+)(?!\w)/g],
+  ["gitlab", /(?<![\w-])MR !?(\d+)(?!\w)/g],
   ["github", /(?<![\w&#/])#(\d+)(?!\w)/g],
   ["gitlab", /(?<![\w!])!(\d+)(?!\w)/g],
 ];
@@ -104,6 +139,7 @@ const regexMatches = (cells: Cell[], line: number): Candidate<RawTarget>[] => {
     const url = trimUrl(m[0]);
     return { text: url, target: toTarget(url) };
   });
+  const emails = hits(text, EMAIL_RE, (m) => ({ text: m[0], target: { kind: "email", address: m[0] } }));
   const files = hits(text, FILE_RE, (m) => ({
     text: m[0],
     target: { kind: "file", path: m[1], line: optionalInt(m[2]), col: optionalInt(m[3]) },
@@ -112,7 +148,7 @@ const regexMatches = (cells: Cell[], line: number): Candidate<RawTarget>[] => {
     hits(text, re, (m) => ({ text: m[0], target: { kind: "ref", tracker, id: m[1] } })),
   );
   const shas = hits(text, SHA_RE, (m) => ({ text: m[0], target: { kind: "sha", sha: m[0] } }));
-  return [...urls, ...files, ...refs, ...shas].map((hit) => ({
+  return [...urls, ...emails, ...files, ...refs, ...shas].map((hit) => ({
     line,
     start: cellAt(hit.index),
     end: cellAt(hit.index + hit.text.length),

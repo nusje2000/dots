@@ -5,10 +5,23 @@ import { join } from "node:path";
 import { match } from "./shared/match.ts";
 import { run } from "./shared/proc.ts";
 import { type LinkConfig, refUrl } from "./linkpick/config.ts";
-import { loadConfig, type Repo, repoAt, verifyCommits } from "./linkpick/context.ts";
-import { type Candidate, type FileTarget, findCandidates, type NvimTarget, type RawTarget, type Target } from "./linkpick/matches.ts";
+import { loadConfig, type Repo, repoAt, repoFiles, verifyCommits } from "./linkpick/context.ts";
+import {
+  type Candidate,
+  type FileTarget,
+  findCandidates,
+  fromChoices,
+  isNvimTarget,
+  isPreviewable,
+  type NvimTarget,
+  type OpenTarget,
+  type PathTarget,
+  type RawTarget,
+  type Target,
+} from "./linkpick/matches.ts";
+import { isBareRelative, type RepoFiles, suffixMatches } from "./linkpick/repofiles.ts";
 import { canonical, chooseNvim, discoverNvims, resolvePath } from "./linkpick/nvim.ts";
-import { openInNvim, openLink, splitPane, splitWindow } from "./linkpick/open.ts";
+import { copyToClipboard, openInNvim, openLink, openPreview, splitPane, splitWindow } from "./linkpick/open.ts";
 import { bottomTop, follow, render } from "./linkpick/render.ts";
 import { parseCapture, toRows } from "./linkpick/screen.ts";
 import { decodeKeys, type Effect, initialState, reduce, type State } from "./linkpick/state.ts";
@@ -47,14 +60,35 @@ const isFile = (path: string) => {
   }
 };
 
-type Env = { info: PaneInfo; local: boolean; repo: Repo | null; config: LinkConfig; commits: Map<string, string> };
+type Env = {
+  info: PaneInfo;
+  local: boolean;
+  repo: Repo | null;
+  config: LinkConfig;
+  commits: Map<string, string>;
+  files: RepoFiles | null;
+};
+
+const pathTarget = (target: FileTarget, path: string): PathTarget =>
+  isPreviewable(path) ? { kind: "preview", path: canonical(path) } : { ...target, path: canonical(path) };
+
+const repoTarget = (target: FileTarget, files: RepoFiles | null): Target | null => {
+  if (!files || !isBareRelative(target.path)) {
+    return null;
+  }
+  const choices = suffixMatches(files, target.path)
+    .map((label) => ({ label, path: join(files.root, label) }))
+    .filter(({ path }) => isFile(path))
+    .map(({ label, path }) => ({ label, target: pathTarget(target, path) }));
+  return fromChoices(choices);
+};
 
 const fileTarget = (target: FileTarget, env: Env): Target | null => {
   if (!env.local) {
     return null;
   }
   const path = resolvePath(target.path, env.info.cwd, homedir());
-  return isFile(path) ? { ...target, path: canonical(path) } : null;
+  return isFile(path) ? pathTarget(target, path) : repoTarget(target, env.files);
 };
 
 const commitTarget = (sha: string, env: Env): Target | null => {
@@ -67,6 +101,7 @@ const urlTarget = (url: string | null): Target | null => (url === null ? null : 
 const resolveTarget = (target: RawTarget, env: Env): Target | null =>
   match(target, {
     url: (url) => url,
+    email: (email) => email,
     file: (file) => fileTarget(file, env),
     ref: (ref) => urlTarget(refUrl(ref, env.config)),
     sha: ({ sha }) => commitTarget(sha, env),
@@ -76,12 +111,16 @@ const rawShas = (candidates: Candidate<RawTarget>[]) => [
   ...new Set(candidates.flatMap(({ target }) => (target.kind === "sha" ? [target.sha] : []))),
 ];
 
+const hasBareFiles = (candidates: Candidate<RawTarget>[]) =>
+  candidates.some(({ target }) => target.kind === "file" && isBareRelative(target.path));
+
 const environment = async (info: PaneInfo, candidates: Candidate<RawTarget>[]): Promise<Env> => {
   const local = !REMOTE_COMMANDS.has(info.command);
   const repo = await repoAt(info.cwd);
   const config = await loadConfig(info.cwd, repo);
   const commits = local && repo && config.commits ? await verifyCommits(repo, rawShas(candidates)) : new Map<string, string>();
-  return { info, local, repo, config, commits };
+  const files = local && repo && hasBareFiles(candidates) ? await repoFiles(repo) : null;
+  return { info, local, repo, config, commits, files };
 };
 
 const resolveCandidates = async (candidates: Candidate<RawTarget>[], info: PaneInfo): Promise<Candidate[]> => {
@@ -129,36 +168,40 @@ const ui = async (pane: string, client: string) => {
     process.exit(0);
   };
 
-  const openInEditor = async (state: State, target: NvimTarget): Promise<State | null> => {
+  const openInEditor = async (state: State, target: NvimTarget, keep: boolean): Promise<State | null> => {
     const nvim = chooseNvim(await discoverNvims(), nvimScope(target), info);
     if (!nvim) {
-      return { ...state, mode: { kind: "noNvim", target } };
+      return { ...state, mode: { kind: "noNvim", target, keep } };
     }
     await openInNvim(nvim, target, client);
-    return null;
+    return keep ? state : null;
   };
 
-  const openItem = async (state: State, item: Candidate): Promise<State | null> => {
-    if (item.target.kind === "url") {
-      await openLink(item.target.url);
-      return null;
+  const openExternal = (target: Exclude<OpenTarget, NvimTarget>) =>
+    match(target, {
+      url: ({ url }) => openLink(url),
+      email: ({ address }) => openLink(`mailto:${address}`),
+      preview: ({ path }) => openPreview(path),
+    });
+
+  const openItem = async (state: State, target: OpenTarget, keep: boolean): Promise<State | null> => {
+    if (isNvimTarget(target)) {
+      return openInEditor(state, target, keep);
     }
-    return openInEditor(state, item.target);
+    await openExternal(target);
+    return keep ? state : null;
   };
+
+  const after = (state: State, keep: boolean) => (): State | null => (keep ? state : null);
 
   const perform = (state: State, effect: Effect): Promise<State | null> =>
     match(effect, {
       none: async () => state,
       quit: async () => null,
-      open: ({ item }) => openItem(state, item),
-      splitWindow: async ({ target }) => {
-        await splitWindow(pane, target);
-        return null;
-      },
-      splitPane: async ({ target }) => {
-        await splitPane(pane, target);
-        return null;
-      },
+      open: ({ target, keep }) => openItem(state, target, keep),
+      copy: ({ text, keep }) => copyToClipboard(text).then(after(state, keep)),
+      splitWindow: ({ target, keep }) => splitWindow(pane, target).then(after(state, keep)),
+      splitPane: ({ target, keep }) => splitPane(pane, target).then(after(state, keep)),
     });
 
   const handleKey = async (state: State, key: string): Promise<State | null> => {

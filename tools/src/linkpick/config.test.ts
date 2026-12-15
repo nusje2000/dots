@@ -50,6 +50,8 @@ describe("refUrl", () => {
     ["", null, ref("clickup", "86abc"), "https://app.clickup.com/t/86abc"],
     ["linear = riotbyte", null, ref("linear", "RIOT-1"), "https://linear.app/riotbyte/issue/RIOT-1"],
     ["linear = riotbyte\nlinear_teams = riot, rmdg", null, ref("linear", "RMDG-2"), "https://linear.app/riotbyte/issue/RMDG-2"],
+    ["linear = riotbyte\nlinear_teams = RIOT", null, ref("linear", "riot-741"), "https://linear.app/riotbyte/issue/RIOT-741"],
+    ["linear = riotbyte\nlinear_teams = RIOT", null, ref("linear", "Riot-7"), "https://linear.app/riotbyte/issue/RIOT-7"],
     ["github = a/b", gitlab, ref("github", "1"), "https://github.com/a/b/pull/1"],
     ["gitlab = group/proj", null, ref("gitlab", "1"), "https://gitlab.com/group/proj/-/merge_requests/1"],
   ])("resolves case %#", (conf, remote, r, url) => {
@@ -63,6 +65,8 @@ describe("refUrl", () => {
     ["", github, ref("gitlab", "1")],
     ["", null, ref("linear", "RIOT-1")],
     ["linear = riotbyte\nlinear_teams = RIOT", null, ref("linear", "UTF-8")],
+    ["linear = riotbyte\nlinear_teams = RIOT", null, ref("linear", "utf-8")],
+    ["linear = riotbyte", null, ref("linear", "riot-741")],
     ["clickup = off", null, ref("clickup", "86abc")],
   ])("leaves case %# unresolved", (conf, remote, r) => {
     expect(refUrl(r, config(conf, remote))).toBeNull();

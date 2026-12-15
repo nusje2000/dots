@@ -1,4 +1,4 @@
-import type { Candidate, FileTarget, NvimTarget } from "./matches.ts";
+import { type Candidate, fileLabel, isNvimTarget, type NvimTarget } from "./matches.ts";
 import type { Cell, Row } from "./screen.ts";
 import { type State, targetLabel, visibleIndices } from "./state.ts";
 
@@ -45,12 +45,15 @@ const paintCells = (row: Row, marks: Map<string, string>) =>
     { out: RESET, style: "" },
   ).out;
 
-const fileLabel = (target: FileTarget) =>
-  [target.path, target.line, target.col].filter((part) => part !== null).join(":");
-
 const nvimLabel = (target: NvimTarget) => (target.kind === "file" ? fileLabel(target) : `commit ${target.sha.slice(0, 12)}`);
 
-const itemLabel = (item: Candidate) => (item.target.kind === "url" ? targetLabel(item) : nvimLabel(item.target));
+const itemLabel = (item: Candidate) => {
+  const target = item.target;
+  if (target.kind === "choice") {
+    return `${item.text}  ${target.options.length} matches`;
+  }
+  return isNvimTarget(target) ? nvimLabel(target) : targetLabel(item);
+};
 
 const hint = (pairs: [string, string][]) =>
   pairs.map(([key, label]) => `${STATUS_KEY}${key}${STATUS} ${label}`).join("   ");
@@ -63,6 +66,12 @@ const statusParts = (state: State): { text: string; keys: string } => {
       keys: hint([["w", "split view"], ["s", "split here"], ["esc", "back"]]),
     };
   }
+  if (mode.kind === "choose") {
+    return {
+      text: ` ${mode.current + 1}/${mode.options.length}  ${mode.options[mode.current]?.label ?? ""}`,
+      keys: hint([["j/k", "cycle"], ["1-9", "pick"], ["enter", mode.act.verb], ["esc", "back"]]),
+    };
+  }
   const visible = visibleIndices(state);
   if (mode.kind === "filter") {
     return { text: ` /${state.query}▏  ${visible.length} of ${state.items.length}`, keys: hint([["enter", "keep"], ["esc", "clear"]]) };
@@ -73,7 +82,7 @@ const statusParts = (state: State): { text: string; keys: string } => {
   }
   return {
     text: ` ${visible.indexOf(state.current) + 1}/${visible.length}  ${itemLabel(item)}`,
-    keys: hint([["j/k", "move"], ["enter", "open"], ["/", "filter"], ["q", "quit"]]),
+    keys: hint([["j/k", "move"], ["enter", "open"], ["y", "copy"], ["/", "filter"], ["q", "quit"]]),
   };
 };
 

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "../shared/proc.ts";
+import { indexFiles, parseLsFiles, type RepoFiles } from "./repofiles.ts";
 import { buildConfig, confCandidates, type LinkConfig, parseConf, parseRemote } from "./config.ts";
 
 export type Repo = { root: string; gitDir: string; common: string };
@@ -27,6 +28,11 @@ const originRemote = async (cwd: string) => {
 
 export const loadConfig = async (cwd: string, repo: Repo | null): Promise<LinkConfig> =>
   buildConfig(readConf(cwd, repo), repo ? await originRemote(cwd) : null);
+
+export const repoFiles = async (repo: Repo): Promise<RepoFiles | null> => {
+  const { stdout, ok } = await git(repo.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard");
+  return ok ? indexFiles(repo.root, parseLsFiles(stdout)) : null;
+};
 
 export const parseBatchCheck = (shas: string[], output: string): Map<string, string> =>
   new Map(
