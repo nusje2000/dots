@@ -30,13 +30,5 @@ else
     success "nvim is already installed"
 fi
 
-if [ ! -d ~/.local/share/nvim/site/pack/packer/start/packer.nvim ]; then
-    loading "Installing packer..."
-    git clone --depth 1 https://github.com/wbthomason/packer.nvim ~/.local/share/nvim/site/pack/packer/start/packer.nvim || exit 1
-    success "packer has been installed"
-else
-    success "packer is already installed"
-fi
-
 link_file "$PROJECT_DIR/nvim" "$HOME/.config/nvim"
 link_file "$PROJECT_DIR/phpactor" "$HOME/.config/phpactor"

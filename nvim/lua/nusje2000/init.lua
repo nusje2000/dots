@@ -1,5 +1,6 @@
 require("nusje2000.set")
-require("nusje2000.packer")
+require("nusje2000.diffs")
+require("nusje2000.plugins")
 require("nusje2000.remap")
 require("nusje2000.clipboard")
 require("nusje2000.autoread")

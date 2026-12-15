@@ -98,9 +98,9 @@ source $BIN_DIR/setup_nvim.sh
 
 header "Setup environment"
 
-loading "Running PackerSync..."
-nvim --headless -c 'autocmd User PackerComplete quitall' -c 'PackerSync' &> /dev/null
-success "Packer sync was successfull"
+loading "Updating neovim plugins..."
+nvim --headless -c 'lua vim.pack.update(nil, { force = true })' -c 'quitall' &> /dev/null
+success "Neovim plugins have been updated"
 
 if ! is_osx; then
     debug "Reloading bash profile"
