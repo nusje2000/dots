@@ -52,6 +52,7 @@ for f in "${files[@]}"; do
     claude_pid=$(grep -oE '"claude_pid"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/')
     if [ -n "$claude_pid" ] && [[ "$live_claude_pids" != *" $claude_pid "* ]]; then
         rm -f "$f"
+        [ -n "$pane_id" ] && tmux set -p -t "$pane_id" -u @cc_cwd 2>/dev/null
         continue
     fi
     state=$(grep -oE '"state"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/')

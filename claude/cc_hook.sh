@@ -24,6 +24,7 @@ state_file="$session_dir/$session_id.json"
 
 if [ "$event" = "SessionEnd" ]; then
     rm -f "$state_file"
+    [ -n "${TMUX_PANE:-}" ] && tmux set -p -t "$TMUX_PANE" -u @cc_cwd 2>/dev/null
     tmux refresh-client -S 2>/dev/null
     exit 0
 fi
@@ -46,7 +47,7 @@ fi
 # was still alive; fall through to rebuild it rather than stay invisible until
 # the next prompt.
 
-cwd=$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)
+cwd=$(jq -r '.new_cwd // .cwd // empty' <<<"$input" 2>/dev/null)
 
 # Hooks run in a shell spawned by Claude, and neither the payload nor the
 # environment exposes Claude's pid — walk up the ancestors to find it. Consumers
@@ -88,6 +89,8 @@ case "$event" in
     Stop)
         state="idle"
         ;;
+    CwdChanged)
+        ;;
     Notification)
         msg=$(jq -r '.message // empty' <<<"$input" 2>/dev/null)
         lower=$(printf '%s' "$msg" | tr '[:upper:]' '[:lower:]')
@@ -126,5 +129,9 @@ jq -c -n \
         updated_at:      $now,
         last_prompt:     (if $new_prompt  == "" then ($e.last_prompt // "") else $new_prompt end)
     }' > "$state_file.tmp" 2>/dev/null && mv "$state_file.tmp" "$state_file"
+
+if [ -n "$tmux_pane_id" ] && [ -n "$cwd" ]; then
+    tmux set -p -t "$tmux_pane_id" @cc_cwd "$cwd" 2>/dev/null
+fi
 
 exit 0

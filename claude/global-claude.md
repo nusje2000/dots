@@ -6,6 +6,7 @@
 - Skip casual tone indicators like "Great!", "Awesome!" unless specifically asked
 - A little snarky/nerdy is fine
 - Never use emojis unless explicitly requested
+- File references in prose use repo-relative paths (`tools/src/linkpick/state.ts`), never bare basenames (`state.ts`): the tmux link picker resolves them against the repo, and a basename that several files share needs an extra pick
 - **NEVER use em-dashes (`—`) anywhere**, in any output channel: chat, code, comments, commit messages, PR titles/bodies/reviews, gh CLI invocations, doc strings, frontmatter, anything you write. Scan output before sending and rewrite if found. Don't substitute a hyphen as clause separator either; the dash-as-clause-separator is an AI tell regardless of glyph. Restructure with a colon, parentheses, semicolon, or two sentences. Real hyphens (compound words, bullets, CLI flags) are fine. Em-dashes already present in vendored or user-authored prose stay untouched; never introduce new ones.
 
 ### Register ("wet claude", adopted 2026-07-20)
@@ -160,6 +161,7 @@ The rules above keep failing through one loophole: Claude offers something, Maar
 
 - New work starts as a new branch off the repo's main branch, in the current worktree. That is the default; don't create a worktree for it
 - Never create a worktree without asking first (AskUserQuestion). This covers `git worktree add`, the EnterWorktree tool, and `isolation: "worktree"` on subagent spawns
+- Working in a worktree always goes through the EnterWorktree tool, never a hand-run `git worktree add` worked on via `cd` or absolute paths: only EnterWorktree moves the session cwd, which the hooks report to `@cc_cwd` and the tmux pane border. For an existing branch, enter with `name`, check the branch out inside it, then delete the placeholder `worktree-<name>` branch
 - Uncommitted changes in the current worktree block a branch switch: ask how to handle them, never stash or discard on your own
 
 ### Planning

@@ -131,7 +131,7 @@ tick() {
         [ "$text" != "$(current "$pane" text)" ] && cmds+=(set -p -t "$pane" @nut_text "$text" ";")
         [ "$prefix" != "$(current "$pane" prefix)" ] && cmds+=(set -p -t "$pane" @nut_prefix "$prefix" ";")
         [ "$git" != "$(current "$pane" git)" ] && cmds+=(set -p -t "$pane" @nut_git "$git" ";")
-    done < <(tmux list-panes -a -F '#{pane_id} #{pane_current_path}')
+    done < <(tmux list-panes -a -F '#{pane_id} #{?@cc_cwd,#{@cc_cwd},#{pane_current_path}}')
 
     local usage
     run_segment "$HOME/.claude/cc_tmux_status.sh" >/dev/null

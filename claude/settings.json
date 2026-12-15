@@ -151,6 +151,16 @@
         ]
       }
     ],
+    "CwdChanged": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/cc_hook.sh CwdChanged"
+          }
+        ]
+      }
+    ],
     "Notification": [
       {
         "hooks": [
