@@ -27,25 +27,17 @@ Personal dotfiles repository for macOS, Linux (Pop!OS), and WSL. Manages configu
 
 ## Architecture
 
-### Directory Structure
+### Where Things Live
 
-- `bin/` - Setup scripts orchestrated by `update.sh`
-  - `functions.sh` - Shared utilities (OS detection, package installation helpers)
-  - `setup_*.sh` - Individual tool installers
-- `nvim/` - Neovim configuration (Lua-based)
-  - `init.lua` - Entry point
-  - `lua/nusje2000/plugins.lua` - Plugin definitions (`vim.pack`; versions pinned in `nvim-pack-lock.json`, update with `:lua vim.pack.update()`)
-  - `lua/nusje2000/remap.lua` - Key mappings
-  - `after/plugin/lsp.lua` - Completion, LSP keymaps, diagnostics and the list of enabled servers
-  - `after/lsp/<server>.lua` - Per-server settings, merged over nvim-lspconfig
-- `shell/` - Shell configuration (.zshrc, .aliases, ide.sh)
-- `tmux/` - Tmux configuration with tmux2k theme
-- `alacritty/` - Terminal emulator config
-- `phpactor/` - PHP LSP with PHPCS, PHPStan, XDebug
+- `bin/update.sh` sources most of the `bin/setup_*.sh` installers; shared helpers are in `bin/functions.sh`
+- Neovim plugins are declared in `nvim/lua/nusje2000/plugins.lua` (`vim.pack`); versions are pinned in `nvim/nvim-pack-lock.json`, update with `:lua vim.pack.update()`
+- Enabled LSP servers are listed in `nvim/after/plugin/lsp.lua`; per-server settings go in `nvim/after/lsp/<server>.lua`, merged over nvim-lspconfig
+- `tools/` holds the tmux tools and is linked to `~/.tmux/tools`
+- `claude/global-claude.md` is linked to `~/.claude/CLAUDE.md`, so editing it affects every project
 
 ### Configuration Pattern
 
-All configuration files are symlinked from `~/.config/` to this repository using `link_file()` from `functions.sh`.
+Configuration files are symlinked from this repository to where each tool expects them (`~/.config/`, `~/.zshrc`, `~/.tmux.conf`, `~/.gitconfig`, `~/.claude/`, commands in `/usr/local/bin`) using `link_file()` from `bin/functions.sh`.
 
 ### IDE Command
 
