@@ -1,7 +1,20 @@
 local treesitter = require('nvim-treesitter')
 
-local ensure_installed = { "c", "lua", "vim", "vimdoc", "query", "typescript", "javascript", "html", "css", "php", "json", "yaml", "bash", "go", "python", "rust", "markdown", "markdown_inline", "helm", "twig", "diff" }
+local ensure_installed = {
+    'typescript', 'tsx', 'javascript', 'jsdoc', 'html', 'css', 'scss', 'graphql', 'prisma',
+    'php', 'php_only', 'phpdoc', 'twig', 'blade', 'liquid',
+    'python', 'go', 'rust', 'c', 'bash', 'sql', 'regex',
+    'lua', 'luadoc', 'vim', 'vimdoc', 'query',
+    'json', 'yaml', 'toml', 'xml', 'ini', 'csv', 'editorconfig',
+    'dockerfile', 'nginx', 'helm', 'gotmpl', 'terraform', 'hcl',
+    'markdown', 'markdown_inline',
+    'diff', 'gitcommit', 'git_rebase', 'git_config', 'gitignore', 'gitattributes',
+}
 local max_filesize = 800 * 1024
+
+vim.filetype.add({ extension = { mdx = 'mdx' } })
+vim.treesitter.language.register('markdown', 'mdx')
+vim.treesitter.language.register('bash', 'env')
 
 local missing = vim.tbl_filter(function(lang)
     return not vim.list_contains(treesitter.get_installed(), lang)
