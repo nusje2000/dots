@@ -1,0 +1,193 @@
+{
+  "servers": {
+    "context7": {
+      "transport": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": "*",
+      "headers": {
+        "CONTEXT7_API_KEY": {
+          "op": "op://Private/Context7/Saved on context7.com/API Key - Claude Code",
+          "optional": true
+        }
+      }
+    },
+    "home-assistant": {
+      "transport": "http",
+      "url": "https://home.nusteling.solutions/api/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": ["GetDateTime", "GetLiveContext", "todo_get_items"],
+      "headers": {
+        "Authorization": {
+          "op": "op://Private/Home Assistant/API Key - Claude Code",
+          "prefix": "Bearer "
+        }
+      }
+    },
+    "clickup": {
+      "transport": "http",
+      "url": "https://mcp.clickup.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "clickup_download_document_page_attachment",
+        "clickup_download_task_attachment",
+        "clickup_filter_tasks",
+        "clickup_find_member_by_name",
+        "clickup_get_brain_controls",
+        "clickup_get_brain_response",
+        "clickup_get_brain_upload",
+        "clickup_get_bulk_tasks_time_in_status",
+        "clickup_get_chat_channel_messages",
+        "clickup_get_chat_channels",
+        "clickup_get_chat_message",
+        "clickup_get_chat_message_replies",
+        "clickup_get_current_time_entry",
+        "clickup_get_custom_fields",
+        "clickup_get_document_pages",
+        "clickup_get_folder",
+        "clickup_get_list",
+        "clickup_get_list_location",
+        "clickup_get_operators",
+        "clickup_get_personal_priorities",
+        "clickup_get_schema",
+        "clickup_get_skill",
+        "clickup_get_space",
+        "clickup_get_task",
+        "clickup_get_task_comments",
+        "clickup_get_task_time_in_status",
+        "clickup_get_threaded_comments",
+        "clickup_get_time_entries",
+        "clickup_get_user",
+        "clickup_get_workspace_hierarchy",
+        "clickup_get_workspace_members",
+        "clickup_list_document_page_attachments",
+        "clickup_list_document_pages",
+        "clickup_resolve_assignees",
+        "clickup_search",
+        "clickup_search_reminders",
+        "clickup_search_skills"
+      ]
+    },
+    "linear": {
+      "transport": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "harnesses": ["gemini"],
+      "claudeServerNames": ["linear-server", "claude_ai_Linear", "linear"],
+      "allow": "*"
+    },
+    "figma": {
+      "transport": "http",
+      "url": "https://mcp.figma.com/mcp",
+      "harnesses": ["gemini"],
+      "claudeServerNames": ["plugin_figma_figma", "figma"],
+      "allow": "*"
+    },
+    "pencil": {
+      "transport": "stdio",
+      "command": "/Applications/Pencil.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64",
+      "args": ["--app", "desktop", "--agent", "claudeCodeCLI"],
+      "requireExecutable": true,
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "batch_get",
+        "get_editor_state",
+        "get_guidelines",
+        "get_screenshot",
+        "get_variables",
+        "snapshot_layout"
+      ]
+    },
+    "linkedin": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@kembec/linkedin-mcp"],
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "get-company",
+        "get-connections",
+        "get-own-posts",
+        "get-profile",
+        "search-jobs",
+        "search-people"
+      ],
+      "env": {
+        "LINKEDIN_CLIENT_ID": {
+          "op": "op://Employee/LinkedIN App/client-id",
+          "opAccount": "riotbyte"
+        },
+        "LINKEDIN_CLIENT_SECRET": {
+          "op": "op://Employee/LinkedIN App/client-secret",
+          "opAccount": "riotbyte"
+        }
+      }
+    },
+    "twenty": {
+      "transport": "http",
+      "url": "https://twenty.riotbyte.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "headers": {
+        "Authorization": {
+          "op": "op://Employee/Twenty MCP/credential",
+          "opAccount": "riotbyte",
+          "prefix": "Bearer "
+        },
+        "CF-Access-Client-Id": {
+          "op": "op://Infrastructure/Twenty MCP/mcp/access client id",
+          "opAccount": "riotbyte"
+        },
+        "CF-Access-Client-Secret": {
+          "op": "op://Infrastructure/Twenty MCP/mcp/access client secret",
+          "opAccount": "riotbyte"
+        }
+      }
+    },
+    "riotbyte-cms": {
+      "transport": "http",
+      "url": "https://cms.riotbyte.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "get_blog-post",
+        "get_case",
+        "get_client",
+        "get_plugin-users-permissions_user",
+        "get_product",
+        "get_service",
+        "get_team-member",
+        "get_tech",
+        "get_term",
+        "list_blog-post",
+        "list_case",
+        "list_client",
+        "list_plugin-users-permissions_user",
+        "list_product",
+        "list_service",
+        "list_team-member",
+        "list_tech",
+        "list_term",
+        "update_blog-post",
+        "update_case",
+        "update_client",
+        "update_product",
+        "update_service",
+        "update_team-member",
+        "update_tech",
+        "update_term"
+      ],
+      "headers": {
+        "Authorization": {
+          "op": "op://Employee/Riotbyte - CMS/quyeyze2shmwrsyp5xemuw2a6u",
+          "opAccount": "riotbyte",
+          "prefix": "Bearer "
+        },
+        "CF-Access-Client-Id": {
+          "op": "op://Infrastructure/Riotbyte CMS MCP - Production/mcp/access client id",
+          "opAccount": "riotbyte"
+        },
+        "CF-Access-Client-Secret": {
+          "op": "op://Infrastructure/Riotbyte CMS MCP - Production/mcp/access client secret",
+          "opAccount": "riotbyte"
+        }
+      }
+    }
+  }
+}

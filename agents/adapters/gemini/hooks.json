@@ -1,0 +1,37 @@
+{
+  "agent-tmux": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "~/.local/share/agent-tmux/agent_hook.sh gemini SessionStart",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "~/.local/share/agent-tmux/agent_hook.sh gemini PreInvocation",
+        "timeout": 5
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh gemini PostToolUse",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "~/.local/share/agent-tmux/agent_hook.sh gemini Stop",
+        "timeout": 5
+      }
+    ]
+  }
+}

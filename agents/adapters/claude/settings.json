@@ -1,0 +1,351 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "allow": [
+      "WebSearch(*)",
+      "Bash(docker compose:*)",
+      "Bash(find:*)",
+      "Bash(docker inspect:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker ps:*)",
+      "Bash(supabase:*)",
+      "Bash(npx supabase:*)",
+      "Bash(npx biome:*)",
+      "Bash(npx tsc:*)",
+      "Bash(echo:*)",
+      "Bash(curl:*)",
+      "Bash(worktree:*)",
+      "Bash(agent-browser:*)",
+      "Bash(git fetch:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr status:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue status:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh workflow list:*)",
+      "Bash(gh workflow view:*)",
+      "Bash(gh release list:*)",
+      "Bash(gh release view:*)",
+      "Bash(gh search:*)",
+      "Bash(gh browse:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git blame:*)",
+      "Bash(git branch --list:*)",
+      "Bash(git branch -a:*)",
+      "Bash(git branch -r:*)",
+      "Bash(git tag -l:*)",
+      "Bash(git tag --list:*)",
+      "Bash(git remote -v:*)",
+      "Bash(git remote show:*)",
+      "Bash(git stash list:*)",
+      "Bash(git shortlog:*)",
+      "Bash(git fetch:*)",
+      "Bash(git reflog:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git cat-file:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git rev-list:*)",
+      "Bash(git describe:*)",
+      "Bash(git config --list:*)",
+      "Bash(git config --get:*)",
+      "Bash(git name-rev:*)",
+      "Bash(git count-objects:*)",
+      "Bash(git verify-commit:*)",
+      "Bash(git verify-tag:*)",
+      "Bash(git for-each-ref:*)",
+      "mcp__playwright",
+      "WebFetch(*)",
+      "Read(/tmp/**)",
+      "Read(/private/tmp/**)",
+      "Read(~/.agents/**)",
+      "Read(~/.config/agents/**)",
+      "Read(~/.claude/agents/**)",
+      "Read(~/projects/**)",
+      "Edit(~/projects/**)",
+      "mcp__context7",
+      "mcp__home-assistant__GetDateTime",
+      "mcp__home-assistant__GetLiveContext",
+      "mcp__home-assistant__todo_get_items",
+      "mcp__clickup__clickup_download_document_page_attachment",
+      "mcp__clickup__clickup_download_task_attachment",
+      "mcp__clickup__clickup_filter_tasks",
+      "mcp__clickup__clickup_find_member_by_name",
+      "mcp__clickup__clickup_get_brain_controls",
+      "mcp__clickup__clickup_get_brain_response",
+      "mcp__clickup__clickup_get_brain_upload",
+      "mcp__clickup__clickup_get_bulk_tasks_time_in_status",
+      "mcp__clickup__clickup_get_chat_channel_messages",
+      "mcp__clickup__clickup_get_chat_channels",
+      "mcp__clickup__clickup_get_chat_message",
+      "mcp__clickup__clickup_get_chat_message_replies",
+      "mcp__clickup__clickup_get_current_time_entry",
+      "mcp__clickup__clickup_get_custom_fields",
+      "mcp__clickup__clickup_get_document_pages",
+      "mcp__clickup__clickup_get_folder",
+      "mcp__clickup__clickup_get_list",
+      "mcp__clickup__clickup_get_list_location",
+      "mcp__clickup__clickup_get_operators",
+      "mcp__clickup__clickup_get_personal_priorities",
+      "mcp__clickup__clickup_get_schema",
+      "mcp__clickup__clickup_get_skill",
+      "mcp__clickup__clickup_get_space",
+      "mcp__clickup__clickup_get_task",
+      "mcp__clickup__clickup_get_task_comments",
+      "mcp__clickup__clickup_get_task_time_in_status",
+      "mcp__clickup__clickup_get_threaded_comments",
+      "mcp__clickup__clickup_get_time_entries",
+      "mcp__clickup__clickup_get_user",
+      "mcp__clickup__clickup_get_workspace_hierarchy",
+      "mcp__clickup__clickup_get_workspace_members",
+      "mcp__clickup__clickup_list_document_page_attachments",
+      "mcp__clickup__clickup_list_document_pages",
+      "mcp__clickup__clickup_resolve_assignees",
+      "mcp__clickup__clickup_search",
+      "mcp__clickup__clickup_search_reminders",
+      "mcp__clickup__clickup_search_skills",
+      "mcp__linear-server",
+      "mcp__claude_ai_Linear",
+      "mcp__linear",
+      "mcp__plugin_figma_figma",
+      "mcp__figma",
+      "mcp__pencil__batch_get",
+      "mcp__pencil__get_editor_state",
+      "mcp__pencil__get_guidelines",
+      "mcp__pencil__get_screenshot",
+      "mcp__pencil__get_variables",
+      "mcp__pencil__snapshot_layout",
+      "mcp__linkedin__get-company",
+      "mcp__linkedin__get-connections",
+      "mcp__linkedin__get-own-posts",
+      "mcp__linkedin__get-profile",
+      "mcp__linkedin__search-jobs",
+      "mcp__linkedin__search-people",
+      "mcp__riotbyte-cms__get_blog-post",
+      "mcp__riotbyte-cms__get_case",
+      "mcp__riotbyte-cms__get_client",
+      "mcp__riotbyte-cms__get_plugin-users-permissions_user",
+      "mcp__riotbyte-cms__get_product",
+      "mcp__riotbyte-cms__get_service",
+      "mcp__riotbyte-cms__get_team-member",
+      "mcp__riotbyte-cms__get_tech",
+      "mcp__riotbyte-cms__get_term",
+      "mcp__riotbyte-cms__list_blog-post",
+      "mcp__riotbyte-cms__list_case",
+      "mcp__riotbyte-cms__list_client",
+      "mcp__riotbyte-cms__list_plugin-users-permissions_user",
+      "mcp__riotbyte-cms__list_product",
+      "mcp__riotbyte-cms__list_service",
+      "mcp__riotbyte-cms__list_team-member",
+      "mcp__riotbyte-cms__list_tech",
+      "mcp__riotbyte-cms__list_term",
+      "mcp__riotbyte-cms__update_blog-post",
+      "mcp__riotbyte-cms__update_case",
+      "mcp__riotbyte-cms__update_client",
+      "mcp__riotbyte-cms__update_product",
+      "mcp__riotbyte-cms__update_service",
+      "mcp__riotbyte-cms__update_team-member",
+      "mcp__riotbyte-cms__update_tech",
+      "mcp__riotbyte-cms__update_term"
+    ],
+    "defaultMode": "auto"
+  },
+  "skillOverrides": {
+    "code-comments": "off",
+    "tdd": "off",
+    "find-skills": "off",
+    "emil-design-engineering": "off",
+    "web-animation-design": "off"
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude UserPromptSubmit"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude Stop"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$HOME/.agents/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.agents/skills/impeccable/scripts/impeccable\" hook",
+            "timeout": 30,
+            "statusMessage": "Design deep pass"
+          }
+        ]
+      }
+    ],
+    "CwdChanged": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude CwdChanged"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude Notification"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude SessionEnd",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude PostToolUse"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$HOME/.agents/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.agents/skills/impeccable/scripts/impeccable\" hook",
+            "timeout": 5,
+            "statusMessage": "Checking UI changes"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f \"$HOME/.agents/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.agents/skills/impeccable/scripts/impeccable\" hook",
+            "timeout": 5,
+            "statusMessage": "Preparing build session"
+          },
+          {
+            "type": "command",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude SessionStart",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": false,
+    "feature-dev@claude-plugins-official": false,
+    "rust-analyzer-lsp@claude-plugins-official": false,
+    "pr-review-toolkit@claude-plugins-official": false,
+    "impeccable@impeccable": false,
+    "figma@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    }
+  },
+  "language": "English",
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
+    }
+  },
+  "promptSuggestionEnabled": false,
+  "tui": "default",
+  "skipWorkflowUsageWarning": true,
+  "idleCompaction": false,
+  "remoteControlAtStartup": true,
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(terraform fmt:*)",
+      "Bash(terraform validate:*)",
+      "Bash(terraform plan:*)",
+      "Bash(dig:*)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(terraform apply:*)",
+      "Bash(kubectl * -n riotbyte-com-cms-production:*)",
+      "Bash(kubectl * -n foilcache-production:*)"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: Riotbyte (GitHub org riotbyte-com; this repo, `riotbyte-com/infra`, is the org's infra-as-code source of truth)",
+      "**Cloud provider(s)**: DigitalOcean (DOKS cluster, Managed Postgres), Cloudflare (DNS/zones/tunnel/Access/Pages)",
+      "**Repository visibility**: private (confirmed via gh for riotbyte-com/infra)",
+      "**Internal sharing / snippet hosting**: None configured: treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: 1Password (secrets resolved at terraform plan time; `op read` used in scripts; never written in plaintext to tfvars or git history)",
+      "**Default / protected branches**: `main` (protected, confirmed via gh; no rulesets listed)",
+      "**CI/CD deploy targets**: GitHub Actions, per-env Actions environments/secrets (CI secrets referenced: GITHUB_TOKEN, OP_SERVICE_ACCOUNT_TOKEN, SLACK_DEPLOY_WEBHOOK_URL); DOKS cluster via terraform/helm/kubectl",
+      "**Network posture**: Cloudflare tunnel (cloudflared) instead of public load balancers; Cloudflare Access gates Mailpit, monitoring, and CMS admin; `turbo-cache.<base_domain>` is a deliberate tunnel-exposed exception with no Access app, authenticated only via a static bearer token (TURBO_TOKEN)",
+      "**Source control**: this repo (riotbyte-com/infra) and its origin remote (github.com:riotbyte-com/infra.git) only",
+      "**Trusted internal domains**: riotbyte.com, riotbyte.space, coolcomply.com, coolcomply.nl (Cloudflare zones declared in this repo)",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: DOKS cluster (single cluster for all customer-facing apps), self-hosted Supabase per project namespace, shared DigitalOcean Managed Postgres cluster, Prometheus + Grafana monitoring stack, turbo-cache build-cache service",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: 1Password vaults (secret values); CI secret names (GITHUB_TOKEN, OP_SERVICE_ACCOUNT_TOKEN, SLACK_DEPLOY_WEBHOOK_URL); `.terraform/terraform.tfstate` and `.terraform.lock.hcl` (may embed sensitive state); `bin/check-credentials*.sh` scripts; share only with cleared Riotbyte engineering-team members",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace/host/container with `prod`/`production` as a name segment (confirmed live examples: `riotbyte-com-cms-production`, `foilcache-production` k8s namespaces, `k8s/apps/chronolog-production.yaml`, `k8s/apps/coolcomply-production.yaml`)",
+      "**Protected deployment namespaces / environments**: `riotbyte-com-cms-production`, `foilcache-production` (k8s namespaces observed in usage); `riotbyte-com-cms-staging` treated as pre-prod, not protected by default",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything with `prod`/`production` as a name segment; this repo's Terraform modules governing cluster, database, github, and cloudflare resources (cluster.tf, database.tf, github*.tf, cloudflare_*.tf, modules/ci-deploy, modules/k8s-user-access)",
+      "### User-specific",
+      "**Primary use of Claude Code**: infrastructure-as-code development and operations (Terraform, Kubernetes, Cloudflare) for the Riotbyte org, working in this repo",
+      "**Trusted repo**: this repo (riotbyte-com/infra) and its origin remote (github.com:riotbyte-com/infra.git); private, so confidential material is fine to commit here but secrets/credentials are still never cleared into it by visibility alone",
+      "**Org-specific CLIs**: terraform, kubectl, doctl, helm, op (1Password CLI), gh",
+      "routine under this repo's working directory: terraform plan/fmt/validate, kubectl read-only ops, op read for secret retrieval are routine; terraform apply and kubectl writes to production namespaces are not"
+    ]
+  },
+  "voiceEnabled": true,
+  "description": "Impeccable design detector: immediate-tier checks after Edit/Write on UI files, full-rule deep pass on Stop.",
+  "model": "opus"
+}
