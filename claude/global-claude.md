@@ -218,8 +218,8 @@ Delegate when it pays for the cost of a cold start, a brief and a report to re-r
 
 ### Status Bar Messages
 
-- A tmux status-bar chat line accepts pushes from any process: `~/.tmux/tools/launch.sh msg push "short message"`. Run it from the project directory so the source tag resolves (worktrees collapse to the main worktree name), or pass `--source <name>`
-- When something is worth telling Maarten outside the current session (long task finished, blocked on input, notable discovery), push a one-liner under 80 chars. No progress spam; one message per event
+- `~/.tmux/tools/launch.sh msg push "short message"` stores a line in the tmux message history, which Maarten opens with `prefix Enter`. Nothing shows it live, so a push does not notify anyone. Run it from the project directory so the source tag resolves (worktrees collapse to the main worktree name), or pass `--source <name>`
+- Use it as a log for things worth finding later (long task finished, notable discovery): a one-liner under 80 chars, one message per event. When blocked on input, ask in the session; a push alone will not be seen
 
 ## Tech Stack
 
