@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Tmux status segment: weekly Claude plan usage as a bar, e.g. `󰚩 ▰▰▰▰▰▰▰▱▱▱ 72% 4h`.
-# The endpoint is undocumented and rate-sensitive, so this runs every tick but
-# only prints the cache; a detached refresh updates it at most every $ttl secs.
-
 set -u
 
 cache_dir="$HOME/.cache/cc-usage"
@@ -40,7 +36,6 @@ cache_age() {
 
 mkdir -p "$cache_dir"
 
-# mkdir is atomic, so concurrent ticks from several clients spawn one refresh.
 if [ "$(cache_age)" -gt "$ttl" ] && mkdir "$lock" 2>/dev/null; then
     ( refresh; rmdir "$lock" ) >/dev/null 2>&1 &
     disown

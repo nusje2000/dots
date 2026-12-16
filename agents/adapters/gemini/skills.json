@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "path": "~/.agents/skills",
+      "exclude": [
+        ".trash",
+        "synced",
+        "code-comments",
+        "tdd",
+        "find-skills",
+        "emil-design-engineering",
+        "web-animation-design"
+      ]
+    }
+  ]
+}

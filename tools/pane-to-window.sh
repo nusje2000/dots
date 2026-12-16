@@ -77,7 +77,7 @@ if [ -n "$origin" ] && [ -z "$nvim_command" ]; then
     exit 0
 fi
 
-path=$(tmux display -p -t "$pane" '#{?@cc_cwd,#{@cc_cwd},#{pane_current_path}}')
+path=$(tmux display -p -t "$pane" '#{?@agent_cwd,#{@agent_cwd},#{pane_current_path}}')
 dir=$(git -C "$path" rev-parse --show-toplevel 2>/dev/null || echo "$path")
 
 tmux set -p -t "$pane" @origin_window "$(tmux display -p -t "$pane" '#{window_id}')"

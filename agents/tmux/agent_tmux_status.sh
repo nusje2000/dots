@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Tmux status segment: compact counts of live Claude sessions.
-# Reads ~/.claude/sessions/*.json, prunes entries whose tmux pane is gone,
-# emits `●N ⏸N ✓N` (only non-zero states). Empty output if no live sessions.
-# Also sets each window's @cc_state badge, used by window-status-format.
-
 set -u
 
 window_states=""
@@ -18,16 +13,16 @@ update_window_badges() {
         }
         $1 != "" && rank[$2] > best[$1] + 0 { best[$1] = rank[$2]; badge[$1] = glyph[$2] }
         END { for (w in badge) print w, badge[w] }')
-    tmux list-windows -a -F '#{window_id} #{@cc_state}' 2>/dev/null | while read -r win current; do
+    tmux list-windows -a -F '#{window_id} #{@agent_state}' 2>/dev/null | while read -r win current; do
         want=$(awk -v w="$win" '$1 == w { print $2 }' <<<"$badges")
         [ "$want" = "$current" ] && continue
-        [ -z "$want" ] && { tmux set -w -t "$win" -u @cc_state; continue; }
-        tmux set -w -t "$win" @cc_state "$want"
+        [ -z "$want" ] && { tmux set -w -t "$win" -u @agent_state; continue; }
+        tmux set -w -t "$win" @agent_state "$want"
     done
 }
 trap update_window_badges EXIT
 
-session_dir="$HOME/.claude/cc_state"
+session_dir="$HOME/.cache/agent-state"
 [ -d "$session_dir" ] || exit 0
 
 shopt -s nullglob
@@ -35,34 +30,35 @@ files=("$session_dir"/*.json)
 [ ${#files[@]} -eq 0 ] && exit 0
 
 live_panes=" $(tmux list-panes -a -F '#{pane_id}' 2>/dev/null | tr '\n' ' ')"
-# Restricted to Claude-looking processes so a recycled pid can't resurrect a
-# dead session.
-live_claude_pids=" $(ps -eo pid=,comm= 2>/dev/null \
+live_agent_pids=" $(ps -eo pid=,comm= 2>/dev/null \
     | awk '{ n = split($2, path, "/"); base = path[n];
-             if (base == "claude" || base == "node" || base == "bun") print $1 }' \
+             if (base == "claude" || base == "agy" || base == "antigravity" || base == "gemini" || base == "node" || base == "bun") print $1 }' \
     | tr '\n' ' ')"
+
+json_field() {
+    grep -oE "\"$2\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" "$1" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/'
+}
 
 running=0; waiting=0; idle=0; delegating=0
 for f in "${files[@]}"; do
-    pane_id=$(grep -oE '"tmux_pane_id"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/')
+    pane_id=$(json_field "$f" "tmux_pane_id")
     if [ -n "$pane_id" ] && [[ "$live_panes" != *" $pane_id "* ]]; then
         rm -f "$f"
         continue
     fi
-    claude_pid=$(grep -oE '"claude_pid"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/')
-    if [ -n "$claude_pid" ] && [[ "$live_claude_pids" != *" $claude_pid "* ]]; then
+    agent_pid=$(json_field "$f" "agent_pid")
+    if [ -n "$agent_pid" ] && [[ "$live_agent_pids" != *" $agent_pid "* ]]; then
         rm -f "$f"
-        [ -n "$pane_id" ] && tmux set -p -t "$pane_id" -u @cc_cwd 2>/dev/null
+        if [ -n "$pane_id" ]; then
+            tmux set -p -t "$pane_id" -u @agent_cwd 2>/dev/null
+            tmux set -p -t "$pane_id" -u @agent_pane 2>/dev/null
+        fi
         continue
     fi
-    state=$(grep -oE '"state"[[:space:]]*:[[:space:]]*"[^"]*"' "$f" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"$/\1/')
+    harness=$(json_field "$f" "harness")
+    state=$(json_field "$f" "state")
 
-    # Interrupting a turn fires no hook at all, so a "running" entry outlives the
-    # work it describes. The pane's own indicator is the only signal that says
-    # whether Claude is still busy right now. A backgrounded subagent leaves the
-    # main loop idle (no "esc to interrupt"), yet the session isn't done, so its
-    # "waiting for N background agent" footer gets its own state.
-    if [ -n "$pane_id" ]; then
+    if [ "$harness" = "claude" ] && [ -n "$pane_id" ]; then
         pane=$(tmux capture-pane -p -t "$pane_id" 2>/dev/null)
         if grep -qi 'esc to interrupt' <<<"$pane"; then
             state="running"

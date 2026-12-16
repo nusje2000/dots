@@ -1,0 +1,125 @@
+{
+  "servers": {
+    "context7": {
+      "transport": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": "*",
+      "headers": {
+        "CONTEXT7_API_KEY": {
+          "op": "op://Private/Context7/Saved on context7.com/API Key - Claude Code",
+          "optional": true
+        }
+      }
+    },
+    "home-assistant": {
+      "transport": "http",
+      "url": "https://home.nusteling.solutions/api/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": ["GetDateTime", "GetLiveContext", "todo_get_items"],
+      "headers": {
+        "Authorization": {
+          "op": "op://Private/Home Assistant/API Key - Claude Code",
+          "prefix": "Bearer "
+        }
+      }
+    },
+    "clickup": {
+      "transport": "http",
+      "url": "https://mcp.clickup.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "clickup_download_document_page_attachment",
+        "clickup_download_task_attachment",
+        "clickup_filter_tasks",
+        "clickup_find_member_by_name",
+        "clickup_get_brain_controls",
+        "clickup_get_brain_response",
+        "clickup_get_brain_upload",
+        "clickup_get_bulk_tasks_time_in_status",
+        "clickup_get_chat_channel_messages",
+        "clickup_get_chat_channels",
+        "clickup_get_chat_message",
+        "clickup_get_chat_message_replies",
+        "clickup_get_current_time_entry",
+        "clickup_get_custom_fields",
+        "clickup_get_document_pages",
+        "clickup_get_folder",
+        "clickup_get_list",
+        "clickup_get_list_location",
+        "clickup_get_operators",
+        "clickup_get_personal_priorities",
+        "clickup_get_schema",
+        "clickup_get_skill",
+        "clickup_get_space",
+        "clickup_get_task",
+        "clickup_get_task_comments",
+        "clickup_get_task_time_in_status",
+        "clickup_get_threaded_comments",
+        "clickup_get_time_entries",
+        "clickup_get_user",
+        "clickup_get_workspace_hierarchy",
+        "clickup_get_workspace_members",
+        "clickup_list_document_page_attachments",
+        "clickup_list_document_pages",
+        "clickup_resolve_assignees",
+        "clickup_search",
+        "clickup_search_reminders",
+        "clickup_search_skills"
+      ]
+    },
+    "linear": {
+      "transport": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "harnesses": ["gemini"],
+      "claudeServerNames": ["linear-server", "claude_ai_Linear", "linear"],
+      "allow": "*"
+    },
+    "figma": {
+      "transport": "http",
+      "url": "https://mcp.figma.com/mcp",
+      "harnesses": ["gemini"],
+      "claudeServerNames": ["plugin_figma_figma", "figma"],
+      "allow": "*"
+    },
+    "pencil": {
+      "transport": "stdio",
+      "command": "/Applications/Pencil.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64",
+      "args": ["--app", "desktop", "--agent", "claudeCodeCLI"],
+      "requireExecutable": true,
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "batch_get",
+        "get_editor_state",
+        "get_guidelines",
+        "get_screenshot",
+        "get_variables",
+        "snapshot_layout"
+      ]
+    },
+    "linkedin": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@kembec/linkedin-mcp"],
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "get-company",
+        "get-connections",
+        "get-own-posts",
+        "get-profile",
+        "search-jobs",
+        "search-people"
+      ],
+      "env": {
+        "LINKEDIN_CLIENT_ID": {
+          "op": "op://Employee/LinkedIN App/client-id",
+          "opAccount": "riotbyte"
+        },
+        "LINKEDIN_CLIENT_SECRET": {
+          "op": "op://Employee/LinkedIN App/client-secret",
+          "opAccount": "riotbyte"
+        }
+      }
+    }
+  }
+}

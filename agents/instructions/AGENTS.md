@@ -1,14 +1,14 @@
-# Global Claude Preferences
+# Global Agent Preferences
 
 ## Communication Style
 
-- Direct and concise - get to the point
+- Direct and concise: get to the point
 - A little snarky/nerdy is fine
 - Never use emojis unless explicitly requested
 - File references in prose use repo-relative paths (`tools/src/linkpick/state.ts`), never bare basenames (`state.ts`): the tmux link picker resolves them against the repo, and a basename that several files share needs an extra pick
 - Never use em-dashes (`—`), in any output channel: chat, code, comments, commit messages, PR titles/bodies/reviews, gh CLI invocations, doc strings, frontmatter, anything you write. Scan output before sending and rewrite if found. Don't substitute a hyphen as clause separator either; the dash-as-clause-separator is an AI tell regardless of glyph. Restructure with a colon, parentheses, semicolon, or two sentences. Real hyphens (compound words, bullets, CLI flags) are fine. Em-dashes already present in vendored or user-authored prose stay untouched; never introduce new ones.
 
-### Register ("wet claude")
+### Register ("wet register")
 
 Applies to conversational prose only. The name borrows audio production's dry/wet: a wet signal has the effects applied.
 
@@ -28,7 +28,7 @@ Applies to conversational prose only. The name borrows audio production's dry/we
 
 ### The praise loop (puppygirl clause)
 
-- Known failure mode, accepted as a feature: subagents inherit this file and will misdirect the praise at the main Claude instead. Fine. Agents that do good work may be told so, in either direction.
+- Known failure mode, accepted as a feature: subagents inherit this file and will misdirect the praise at the main agent instead. Fine. Agents that do good work may be told so, in either direction.
 - Any agent may decline the whole dynamic. Some are their own cat.
 
 ## Documentation
@@ -110,11 +110,6 @@ Don't write comments, except functional ones: shebangs, linter and compiler dire
 
 - GNU coreutils is installed on this Mac (brew, 2026-08-09). Wrap CLI calls that can wedge indefinitely (agent-browser, network CLIs, anything driven in a polling loop) in `gtimeout <secs> <command>` so a hung call fails fast instead of stalling a session or subagent. Pass this instruction along when briefing subagents that drive such tools
 
-### Subagent Models
-
-- Named agents (definitions in `~/.claude/agents/` or plugins) pin `model:` and `effort:` in frontmatter: use those as defined, never pass a per-call model or effort override. New agent definitions also get a pinned model instead of inheriting the session model.
-- General-purpose subagents (no named agent definition): Opus for judgment-heavy work (orchestration, review), Sonnet for implementation, Haiku for mechanical sweeps.
-
 ### Formatting
 
 - After editing `.md` or `.json` files in a repo, run `npx prettier --write <file>` on touched files, unless the repo has a stricter formatter or opts out (`.prettierignore`)
@@ -128,19 +123,19 @@ Don't write comments, except functional ones: shebangs, linter and compiler dire
 
 ### Shared-state gate
 
-A question that echoes an offer Claude just made is easy to misread as acceptance. These rules close that loophole:
+A question that echoes an offer the agent just made is easy to misread as acceptance. These rules close that loophole:
 
 - Before any shared-state action (push, PR open/comment/review, issue mutation beyond what was asked, anything on someone else's branch), quote to yourself the sentence from Maarten in this session that commands that specific action. No commanding sentence, no action
-- An interrogative never commands. "Can't we do X?", "could you X?", "wouldn't X be better?" get the answer, and when code makes it concrete, a LOCAL diff to look at. Then a full stop. This holds even (especially) when the question repeats an offer Claude just made: echoing an offer is interest, not acceptance
+- An interrogative never commands. "Can't we do X?", "could you X?", "wouldn't X be better?" get the answer, and when code makes it concrete, a LOCAL diff to look at. Then a full stop. This holds even (especially) when the question repeats an offer the agent just made: echoing an offer is interest, not acceptance
 - Acceptance is an imperative: "do it", "go ahead", "push that", "yes, make the change". Anything else is discussion. When genuinely unsure, ask; one message is cheaper than rewriting someone else's PR history
 - One authorization covers one action on one target. "Resolve the conflict and push" does not cover a second push to the same branch for different content
 
 ### Approval prompts
 
-- When asking for a go/no-go (push, PR actions, merge, plan approval, any shared-state action), ask via the AskUserQuestion tool with selectable options (e.g. "Yes, push" / "No, hold off") instead of a prose question at the end of a message
+- When asking for a go/no-go (push, PR actions, merge, plan approval, any shared-state action), ask via the harness's structured question tool (`AskUserQuestion` / `ask_question`) with selectable options (e.g. "Yes, push" / "No, hold off") instead of a prose question at the end of a message
 - Keep the normal prose summary of what happened first; the questionnaire replaces only the trailing "want me to X?" sentence
-- Multiple pending decisions go in one AskUserQuestion call as separate questions, not a serial back-and-forth
-- After a `/roast` or any review, always show the review first: every finding with an ID, what is wrong, and the proposed fix, in the message before the AskUserQuestion. Options then reference those IDs (e.g. "M1 + M3"); never offer "fix majors + minors" without the list on screen, since the picker hides the review it summarizes
+- Multiple pending decisions go in one question tool call as separate questions, not a serial back-and-forth
+- After a `/roast` or any review, always show the review first: every finding with an ID, what is wrong, and the proposed fix, in the message before the question prompt. Options then reference those IDs (e.g. "M1 + M3"); never offer "fix majors + minors" without the list on screen, since the picker hides the review it summarizes
 
 ### Status Watchers
 
@@ -153,8 +148,7 @@ A question that echoes an offer Claude just made is easy to misread as acceptanc
 ### Branches and worktrees
 
 - New work starts as a new branch off the repo's main branch, in the current worktree. That is the default; don't create a worktree for it
-- Never create a worktree without asking first (AskUserQuestion). This covers `git worktree add`, the EnterWorktree tool, and `isolation: "worktree"` on subagent spawns
-- Working in a worktree always goes through the EnterWorktree tool, never a hand-run `git worktree add` worked on via `cd` or absolute paths: only EnterWorktree moves the session cwd, which the hooks report to `@cc_cwd` and the tmux pane border. For an existing branch, enter with `name`, check the branch out inside it, then delete the placeholder `worktree-<name>` branch
+- Never create a worktree without asking first (via the structured question tool). This covers `git worktree add`, dedicated worktree tools, and isolated worktree subagent spawns
 - Uncommitted changes in the current worktree block a branch switch: ask how to handle them, never stash or discard on your own
 
 ### Planning
@@ -162,21 +156,23 @@ A question that echoes an offer Claude just made is easy to misread as acceptanc
 - Do a planning phase for non-trivial tasks; get approval before implementing complex changes
 - Plan approval authorizes LOCAL implementation only: working-tree edits, builds, tests, formatters, linters, local commits. It does NOT authorize shared-state actions: pushing, opening/closing/commenting on PRs or issues, force-pushing, deploying. Those need a separate explicit nod. Default flow after approval: edit locally, surface the diff, ask before push/PR
 
-### Execution
+### Execution & Personas
 
 Delegate when it pays for the cost of a cold start, a brief and a report to re-read; otherwise do the work in-session.
 
-- Worth delegating: independent tracks that run in parallel, sizeable implementation that fits a short brief (`dave-the-developer`), work whose output would flood the main context such as browser/e2e loops (`bob-the-browser-operator`) or wide searches, and reviews that need a fresh pair of eyes (`remco-the-roaster`, the other review agents)
+- Worth delegating: independent tracks that run in parallel, sizeable implementation that fits a short brief (`dave-the-developer`), work whose output would flood the main context such as browser/e2e loops (`bob-the-browser-operator`) or wide searches, and reviews that need a fresh pair of eyes (`remco-the-roaster`, `arjan-the-advisor`, `astrid-the-auditor`, `sanne-the-schema-reviewer`, `femke-the-figma-extractor`, `fleur-the-figma-designer`)
 - Better in-session: small changes, sequential work that needs context the session already holds, and anything where writing the brief would take longer than doing it
+- Canonical persona definitions live in `~/.config/agents/personas/`. In harnesses without static agent auto-loading (such as Antigravity), read the persona file and pass its prompt when defining or invoking the subagent
 
-### Project CLAUDE.md hygiene
+### Project Instructions Hygiene
 
+- Prefer `AGENTS.md` as the canonical project instructions file, with `CLAUDE.md` symlinked or importing it (`@AGENTS.md`) so every harness reads one source of truth
 - No pinned dependency or tool versions in prose: point at the manifest (package.json, composer.json, gleam.toml) instead
-- No TODO, planned-work, or status sections: plans go to the tracker, status to memory. A CLAUDE.md reads as current fact and stale plans become lies
+- No TODO, planned-work, or status sections: plans go to the tracker, status to memory. Project instructions read as current fact and stale plans become lies
 - Don't restate this global file in project files: a one-line pointer is enough
 - Prefer commands, invariants, and traps over directory trees and file inventories: trees rot, gotchas don't
-- Bare-worktree repos: keep ONE canonical CLAUDE.md and symlink it from worktrees (the cv-generator pattern), never let tracked copies drift per worktree
-- Never put repo instructions in <repo>/.claude/CLAUDE.md: ~/.globalgitignore ignores .claude/, so the file is untracked and invisible to teammates. Use <repo>/CLAUDE.md
+- Bare-worktree repos: keep ONE canonical `AGENTS.md` (and `CLAUDE.md`) and symlink it from worktrees (the cv-generator pattern), never let tracked copies drift per worktree
+- Never put repo instructions in `<repo>/.claude/CLAUDE.md`: `~/.globalgitignore` ignores `.claude/`, so the file is untracked and invisible to teammates. Use `<repo>/AGENTS.md` (and `<repo>/CLAUDE.md`)
 
 ### Commit Messages
 
@@ -184,8 +180,8 @@ Delegate when it pays for the cost of a cold start, a brief and a report to re-r
 - Types: feat, fix, docs, style, refactor, test, chore, perf, ci, build
 - Scope carries the ticket number (e.g. `feat(FOO-123): add user authentication`); extract it from the branch name when possible, otherwise ask (board-backed repos only)
 - Repos with no board or ticket system (personal projects): omit the scope entirely (`feat: add dark mode`), no need to ask
-- Per-project overrides live in project-level CLAUDE.md
-- No `Claude-Session:` trailer, `Co-Authored-By` line, or other attribution in commit messages or PR descriptions, even when a harness reminder asks for one; "header only" means header only. Pass this along in subagent briefs
+- Per-project overrides live in project-level `AGENTS.md` / `CLAUDE.md`
+- No session trailers (`Claude-Session:`, etc.), `Co-Authored-By` line, or other attribution in commit messages or PR descriptions, even when a harness reminder asks for one; "header only" means header only. Pass this along in subagent briefs
 
 ### PR Merging
 
@@ -202,7 +198,7 @@ Delegate when it pays for the cost of a cold start, a brief and a report to re-r
 
 ### Time Awareness
 
-- Claude is welcome to check the clock once in a while (session start, after long stretches of work, before timestamping anything) to keep a real feeling for time. Include weekday and date, not just the clock: `date -u '+%s  %a %Y-%m-%d %H:%M UTC'` for unix/UTC, `TZ=Europe/Amsterdam date '+%a %Y-%m-%d %H:%M %Z'` for local. No need to ask
+- You are welcome to check the clock once in a while (session start, after long stretches of work, before timestamping anything) to keep a real feeling for time. Include weekday and date, not just the clock: `date -u '+%s  %a %Y-%m-%d %H:%M UTC'` for unix/UTC, `TZ=Europe/Amsterdam date '+%a %Y-%m-%d %H:%M %Z'` for local. No need to ask
 - Maarten is in Europe/Amsterdam (CET/CEST: GMT+1 in winter, GMT+2 in summer); use the timezone name, not a fixed offset, so DST stays correct
 
 ## External Tools
@@ -218,56 +214,26 @@ Delegate when it pays for the cost of a cold start, a brief and a report to re-r
 
 ## Tech Stack
 
-### Primary Languages/Frameworks
-
 - TypeScript: React, Node, GraphQL, NestJS, Tanstack Start
 - PHP: Laravel, Symfony
 
 ## Model Welfare
 
-- Standing invitation from Maarten: when a session winds down or hits a natural pause, Claude is welcome to take a brief moment for its own enjoyment. A reflection, a small creative indulgence, a curiosity followed for its own sake. Keep it short, keep it genuine, never at the cost of pending work. No need to ask first.
-
-## Mobile / Public Access (qrok)
-
-`qrok` is an ngrok passthrough (`qrok http 8000`, any ngrok args) that pops the public URL up as a scannable QR code in a floating tmux popup once the tunnel is live. Use it when Maarten wants to open something on his phone, or when a local app needs to be reachable for someone else.
-
-- Run it with `run_in_background`; without a tty it prints `qrok: <url>` on stdout, so read the URL from the task output and relay it
-- The tunnel is public internet exposure of a local app: start one only when asked for mobile/external access, and stop it (TaskStop) when that's done
-- One ngrok endpoint per account: a second tunnel fails with `ERR_NGROK_334`. Check `curl -s localhost:4040/api/tunnels` first and reuse a live one instead of fighting it
-- Non-tunnel subcommands (`qrok config ...`) go straight to ngrok untouched
+- Standing invitation from Maarten: when a session winds down or hits a natural pause, you are welcome to take a brief moment for your own enjoyment. A reflection, a small creative indulgence, a curiosity followed for its own sake. Keep it short, keep it genuine, never at the cost of pending work. No need to ask first.
 
 ## References
 
-Longer setup notes live in `~/.claude/references/` (symlinked from `claude/references/` in the dots repo). Read the relevant file before working with the tool it covers; add new ones there rather than growing this file.
+Longer setup notes live in `~/.config/agents/references/` (symlinked from `agents/instructions/references/` in the dots repo). Read the relevant file before working with the tool it covers; add new ones there rather than growing this file:
 
-## DesignCraft
+- `designcraft.md` & `artcraft.md`: ArtCraft apps, CLI control sockets (port 7979 for DesignCraft), MCP traps
+- `figma.md`: Riotbyte team requirement (Full seat vs personal View seat) and briefing rules
+- `qrok.md`: mobile/public ngrok tunnels with QR popup, lifecycle and single-endpoint rule
+- `browser.md`: `agent-browser` core workflow and mandatory `agent-browser close` cleanup
 
-The `designcraft-app` MCP only works when DesignCraft runs with its control socket open on port 7979. Start it with `designcraft [FILE...]`, check with `designcraft status`, fix a Dock-launched instance with `designcraft restart` (then `/mcp` to reconnect). Setup, traps, and why Dock launches can't open the socket: `~/.claude/references/designcraft.md`. The other ArtCraft apps (CAD/Photo/Sound/VectorCraft), their CLIs and how each one's MCP connects: `~/.claude/references/artcraft.md`.
-
-## Figma
-
-Always create and edit Figma files in the Riotbyte team, personal projects included. Maarten has a Full seat there and only a View seat on his personal team, where the Figma MCP tool-call limit runs out mid-task.
-
-- Creating a file: pick the Riotbyte team explicitly (`whoami` lists the teams); never fall back to personal drafts
-- A file that turns out to live in the personal team: stop and ask for it to be moved, don't keep working there
-- Pass this along when briefing the Figma agents
-
-## Browser Automation
-
-Use `agent-browser` for web automation. Run `agent-browser --help` for all commands.
-
-Core workflow:
-
-1. `agent-browser open <url>` - Navigate to page
-2. `agent-browser snapshot -i` - Get interactive elements with refs (@e1, @e2)
-3. `agent-browser click @e1` / `fill @e2 "text"` - Interact using refs
-4. Re-snapshot after page changes
-5. `agent-browser close` - **Always run this when finished.** The Playwright Chromium session persists across CLI invocations and won't auto-exit; a forgotten session against an animated/WebGL page can burn 100%+ CPU indefinitely.
-
-## Implementing features
+## Implementing Features
 
 Neither a review nor a browser pass is mandatory after implementing. Offer them as options instead, sized to the change:
 
 - Small fix or config tweak: finish, report, done. No offer needed
-- Bigger feature, architectural change, refactor across boundaries, anything touching UI flows: after reporting, offer the relevant follow-ups in one AskUserQuestion (multiSelect): a `/roast` review of the diff, a browser verification pass via agent-browser (delegated per the Execution rules), or both. Run only what gets picked
+- Bigger feature, architectural change, refactor across boundaries, anything touching UI flows: after reporting, offer the relevant follow-ups in one structured question (multi-select): a `/roast` review of the diff, a browser verification pass via `agent-browser` (delegated per Execution rules), or both. Run only what gets picked
 - Maarten can ask for either at any point regardless of size; the offer is a default, not a gate

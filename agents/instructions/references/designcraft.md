@@ -1,6 +1,6 @@
 # DesignCraft + MCP
 
-DesignCraft (`/Applications/DesignCraft.app`, installed and auto-updated by the ArtCraft Launcher) is a page-layout app. Claude drives it through the `designcraft-app` MCP server, which is `~/.local/bin/designcraft-cli mcp --connect 7979`: a thin client that needs a running app with its control socket open on `127.0.0.1:7979`. The CLI is installed by `bin/setup_craft.sh` (see `artcraft.md`).
+DesignCraft (`/Applications/DesignCraft.app`, installed and auto-updated by the ArtCraft Launcher) is a page-layout app. Agents drive it through the `designcraft-app` MCP server, which is `~/.local/bin/designcraft-cli mcp --connect 7979`: a thin client that needs a running app with its control socket open on `127.0.0.1:7979`. The CLI is installed by `bin/setup_craft.sh` (see `artcraft.md`).
 
 ## Starting the app
 

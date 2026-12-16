@@ -9,6 +9,5 @@
       "WebFetch(domain:www.reddit.com)",
       "WebFetch(domain:old.reddit.com)"
     ]
-  },
-  "outputStyle": "Wetware"
+  }
 }

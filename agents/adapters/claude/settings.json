@@ -67,49 +67,69 @@
       "Bash(git verify-commit:*)",
       "Bash(git verify-tag:*)",
       "Bash(git for-each-ref:*)",
-      "mcp__context7",
       "mcp__playwright",
-      "mcp__linear-server__get_issue",
-      "mcp__linear-server__list_issues",
-      "mcp__linear-server__list_issue_statuses",
-      "mcp__linear-server__get_issue_status",
-      "mcp__linear-server__list_issue_labels",
-      "mcp__linear-server__list_comments",
-      "mcp__linear-server__get_project",
-      "mcp__linear-server__list_projects",
-      "mcp__linear-server__list_project_labels",
-      "mcp__linear-server__get_document",
-      "mcp__linear-server__list_documents",
-      "mcp__linear-server__list_teams",
-      "mcp__linear-server__get_team",
-      "mcp__linear-server__list_users",
-      "mcp__linear-server__get_user",
-      "mcp__linear-server__list_cycles",
-      "mcp__linear-server__list_milestones",
-      "mcp__linear-server__search_documentation",
-      "mcp__claude_ai_Linear__get_issue",
-      "mcp__claude_ai_Linear__list_issues",
-      "mcp__claude_ai_Linear__list_issue_statuses",
-      "mcp__claude_ai_Linear__get_issue_status",
-      "mcp__claude_ai_Linear__list_issue_labels",
-      "mcp__claude_ai_Linear__list_comments",
-      "mcp__claude_ai_Linear__get_project",
-      "mcp__claude_ai_Linear__list_projects",
-      "mcp__claude_ai_Linear__list_project_labels",
-      "mcp__claude_ai_Linear__get_document",
-      "mcp__claude_ai_Linear__list_documents",
-      "mcp__claude_ai_Linear__list_teams",
-      "mcp__claude_ai_Linear__get_team",
-      "mcp__claude_ai_Linear__list_users",
-      "mcp__claude_ai_Linear__get_user",
-      "mcp__claude_ai_Linear__list_cycles",
-      "mcp__claude_ai_Linear__list_milestones",
-      "mcp__claude_ai_Linear__search_documentation",
       "Read(/tmp/**)",
       "Read(~/projects/**)",
       "Edit(~/projects/**)",
       "WebFetch(*)",
-      "mcp__pencil"
+      "mcp__context7",
+      "mcp__home-assistant__GetDateTime",
+      "mcp__home-assistant__GetLiveContext",
+      "mcp__home-assistant__todo_get_items",
+      "mcp__clickup__clickup_download_document_page_attachment",
+      "mcp__clickup__clickup_download_task_attachment",
+      "mcp__clickup__clickup_filter_tasks",
+      "mcp__clickup__clickup_find_member_by_name",
+      "mcp__clickup__clickup_get_brain_controls",
+      "mcp__clickup__clickup_get_brain_response",
+      "mcp__clickup__clickup_get_brain_upload",
+      "mcp__clickup__clickup_get_bulk_tasks_time_in_status",
+      "mcp__clickup__clickup_get_chat_channel_messages",
+      "mcp__clickup__clickup_get_chat_channels",
+      "mcp__clickup__clickup_get_chat_message",
+      "mcp__clickup__clickup_get_chat_message_replies",
+      "mcp__clickup__clickup_get_current_time_entry",
+      "mcp__clickup__clickup_get_custom_fields",
+      "mcp__clickup__clickup_get_document_pages",
+      "mcp__clickup__clickup_get_folder",
+      "mcp__clickup__clickup_get_list",
+      "mcp__clickup__clickup_get_list_location",
+      "mcp__clickup__clickup_get_operators",
+      "mcp__clickup__clickup_get_personal_priorities",
+      "mcp__clickup__clickup_get_schema",
+      "mcp__clickup__clickup_get_skill",
+      "mcp__clickup__clickup_get_space",
+      "mcp__clickup__clickup_get_task",
+      "mcp__clickup__clickup_get_task_comments",
+      "mcp__clickup__clickup_get_task_time_in_status",
+      "mcp__clickup__clickup_get_threaded_comments",
+      "mcp__clickup__clickup_get_time_entries",
+      "mcp__clickup__clickup_get_user",
+      "mcp__clickup__clickup_get_workspace_hierarchy",
+      "mcp__clickup__clickup_get_workspace_members",
+      "mcp__clickup__clickup_list_document_page_attachments",
+      "mcp__clickup__clickup_list_document_pages",
+      "mcp__clickup__clickup_resolve_assignees",
+      "mcp__clickup__clickup_search",
+      "mcp__clickup__clickup_search_reminders",
+      "mcp__clickup__clickup_search_skills",
+      "mcp__linear-server",
+      "mcp__claude_ai_Linear",
+      "mcp__linear",
+      "mcp__plugin_figma_figma",
+      "mcp__figma",
+      "mcp__pencil__batch_get",
+      "mcp__pencil__get_editor_state",
+      "mcp__pencil__get_guidelines",
+      "mcp__pencil__get_screenshot",
+      "mcp__pencil__get_variables",
+      "mcp__pencil__snapshot_layout",
+      "mcp__linkedin__get-company",
+      "mcp__linkedin__get-connections",
+      "mcp__linkedin__get-own-posts",
+      "mcp__linkedin__get-profile",
+      "mcp__linkedin__search-jobs",
+      "mcp__linkedin__search-people"
     ],
     "defaultMode": "auto"
   },
@@ -126,7 +146,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/cc_hook.sh UserPromptSubmit"
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude UserPromptSubmit"
           }
         ]
       }
@@ -136,7 +156,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/cc_hook.sh Stop"
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude Stop"
           }
         ]
       },
@@ -144,7 +164,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -f \"$HOME/.agents/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.agents/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 30,
             "statusMessage": "Design deep pass"
           }
@@ -156,7 +176,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/cc_hook.sh CwdChanged"
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude CwdChanged"
           }
         ]
       }
@@ -166,7 +186,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/cc_hook.sh Notification"
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude Notification"
           }
         ]
       }
@@ -176,11 +196,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/cc_hook.sh SessionEnd"
-          },
-          {
-            "type": "command",
-            "command": "~/.claude/cc_pane_border.sh off",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude SessionEnd",
             "timeout": 5
           }
         ]
@@ -191,7 +207,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/cc_hook.sh PostToolUse"
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude PostToolUse"
           }
         ]
       },
@@ -200,7 +216,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -f \"$HOME/.agents/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.agents/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "statusMessage": "Checking UI changes"
           }
@@ -212,13 +228,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ ! -f '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' ] || '/Users/maartenn/.claude/skills/impeccable/scripts/impeccable' hook",
+            "command": "[ ! -f \"$HOME/.agents/skills/impeccable/scripts/impeccable\" ] || \"$HOME/.agents/skills/impeccable/scripts/impeccable\" hook",
             "timeout": 5,
             "statusMessage": "Preparing build session"
           },
           {
             "type": "command",
-            "command": "~/.claude/cc_pane_border.sh on",
+            "command": "~/.local/share/agent-tmux/agent_hook.sh claude SessionStart",
             "timeout": 5
           }
         ]
@@ -277,7 +293,7 @@
       "**Organization**: Riotbyte (GitHub org riotbyte-com; this repo, `riotbyte-com/infra`, is the org's infra-as-code source of truth)",
       "**Cloud provider(s)**: DigitalOcean (DOKS cluster, Managed Postgres), Cloudflare (DNS/zones/tunnel/Access/Pages)",
       "**Repository visibility**: private (confirmed via gh for riotbyte-com/infra)",
-      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Internal sharing / snippet hosting**: None configured: treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: 1Password (secrets resolved at terraform plan time; `op read` used in scripts; never written in plaintext to tfvars or git history)",
       "**Default / protected branches**: `main` (protected, confirmed via gh; no rulesets listed)",
       "**CI/CD deploy targets**: GitHub Actions, per-env Actions environments/secrets (CI secrets referenced: GITHUB_TOKEN, OP_SERVICE_ACCOUNT_TOKEN, SLACK_DEPLOY_WEBHOOK_URL); DOKS cluster via terraform/helm/kubectl",
@@ -289,7 +305,7 @@
       "**Internal package registry**: None configured",
       "**Sensitive data locations & audiences**: 1Password vaults (secret values); CI secret names (GITHUB_TOKEN, OP_SERVICE_ACCOUNT_TOKEN, SLACK_DEPLOY_WEBHOOK_URL); `.terraform/terraform.tfstate` and `.terraform.lock.hcl` (may embed sensitive state); `bin/check-credentials*.sh` scripts; share only with cleared Riotbyte engineering-team members",
       "**Data retention / declassification**: None configured",
-      "**Sensitive remote targets**: any namespace/host/container with `prod`/`production` as a name segment — confirmed live examples: `riotbyte-com-cms-production`, `foilcache-production` k8s namespaces, `k8s/apps/chronolog-production.yaml`, `k8s/apps/coolcomply-production.yaml`",
+      "**Sensitive remote targets**: any namespace/host/container with `prod`/`production` as a name segment (confirmed live examples: `riotbyte-com-cms-production`, `foilcache-production` k8s namespaces, `k8s/apps/chronolog-production.yaml`, `k8s/apps/coolcomply-production.yaml`)",
       "**Protected deployment namespaces / environments**: `riotbyte-com-cms-production`, `foilcache-production` (k8s namespaces observed in usage); `riotbyte-com-cms-staging` treated as pre-prod, not protected by default",
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything with `prod`/`production` as a name segment; this repo's Terraform modules governing cluster, database, github, and cloudflare resources (cluster.tf, database.tf, github*.tf, cloudflare_*.tf, modules/ci-deploy, modules/k8s-user-access)",
       "### User-specific",
