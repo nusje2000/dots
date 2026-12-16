@@ -117,9 +117,7 @@ Don't write comments at all.
 ### Subagent Models
 
 - Named agents (definitions in `~/.claude/agents/` or plugins) pin `model:` and `effort:` in frontmatter: use those as defined, never pass a per-call model or effort override. New agent definitions also get a pinned model instead of inheriting the session model.
-- The delegate-down ladder applies ONLY when spawning a general-purpose subagent (no named agent definition): Opus for judgment-heavy work (orchestration, review), Sonnet for implementation, Haiku for mechanical sweeps.
-- A Fable session must never spawn Fable subagents (relevant for general-purpose spawns, where no frontmatter decides).
-- A non-Fable session may spawn at most one Fable subagent, only for a genuinely hard problem, and must say so when it does.
+- General-purpose subagents (no named agent definition): Opus for judgment-heavy work (orchestration, review), Sonnet for implementation, Haiku for mechanical sweeps.
 
 ### Formatting
 
@@ -171,12 +169,10 @@ The rules above keep failing through one loophole: Claude offers something, Maar
 
 ### Execution
 
-Delegation depends on the session model.
+Delegate when it pays for the cost of a cold start, a brief and a report to re-read; otherwise do the work in-session.
 
-- Non-Fable sessions (Opus, Sonnet): do development and testing in-session, browser/e2e verification included. Only reviews get delegated (`/roast` via remco-the-roaster, the other review agents). Never spawn `dave-the-developer` or a general-purpose implementer.
-- Fable sessions delegate fully: delegate work to subagents and keep the main session for orchestration, judgment, review, and planning. A task that cannot be parallelized still goes to a subagent (e.g. figma design changes).
-- Fable small-scope exception (added 2026-09-23): a Fable session may implement in-session instead of delegating when the change is small. Small means ALL of these hold: the diff is fully known before the first edit (no exploration or design left to do); it touches at most 3 files and roughly 50 changed lines; it adds no new file, dependency, or abstraction; and verification is a single command (a test run, a formatter, a config check). Litmus test: if writing the subagent brief would take longer than making the change, it is small. Fail any one criterion and the task is delegated; a small change that grows mid-edit gets handed off at that point, not finished in-session.
-- In a Fable session, browser/e2e verification is ALWAYS subagent work: screenshotting viewports, clicking through flows, running Playwright, plus any tool-install debugging it drags in. A one-line fix does not exempt the verification loop; delegate it (Sonnet) even when the diagnosis stayed in the main session.
+- Worth delegating: independent tracks that run in parallel, sizeable implementation that fits a short brief (`dave-the-developer`), work whose output would flood the main context such as browser/e2e loops (`bob-the-browser-operator`) or wide searches, and reviews that need a fresh pair of eyes (`remco-the-roaster`, the other review agents)
+- Better in-session: small changes, sequential work that needs context the session already holds, and anything where writing the brief would take longer than doing it
 
 ### Project CLAUDE.md hygiene
 
