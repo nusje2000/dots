@@ -34,6 +34,11 @@ link_file "$PROJECT_DIR/claude/global-claude.md" "$HOME/.claude/CLAUDE.md"
 link_file "$PROJECT_DIR/claude/output-styles" "$HOME/.claude/output-styles"
 link_file "$PROJECT_DIR/claude/references" "$HOME/.claude/references"
 
+mkdir -p "$HOME/.claude/agents"
+for agent in "$PROJECT_DIR"/claude/agents/*.md; do
+    link_file "$agent" "$HOME/.claude/agents/$(basename "$agent")"
+done
+
 function claude_mcp_exists() {
     NAME=$1
 
