@@ -221,17 +221,6 @@ Delegate when it pays for the cost of a cold start, a brief and a report to re-r
 - A tmux status-bar chat line accepts pushes from any process: `~/.tmux/tools/launch.sh msg push "short message"`. Run it from the project directory so the source tag resolves (worktrees collapse to the main worktree name), or pass `--source <name>`
 - When something is worth telling Maarten outside the current session (long task finished, blocked on input, notable discovery), push a one-liner under 80 chars. No progress spam; one message per event
 
-### Prose Refinement (gemini-api)
-
-- When writing longer human-facing prose, propose refining it with gemini-4-carbon; that model writes notably human-sounding text
-- Run rewording through `gemini-reword <file>` (dots `shell/gemini-reword.sh`; stdout is the text, stderr the time and tokens): one call per document, thinking `medium`, house-style system prompt. For other prompts call `gemini-api generate -m gemini-4-carbon` with `--body '{"generation_config":{"thinking_level":"medium"}}' --stream=false`
-- Thinking level, measured on a 765-word ADR (2026-11-23): `medium` and `low` ~17s, default ~25s, `high` ~257s at 10x the tokens with no better wording; `minimal` is rejected by carbon. `--usage` prints the CLI's usage spec, not token counts (use `--output-format json`)
-- Billed per request against limited API credits: always propose it first, never call it on your own initiative
-- One approval covers a whole feature or text part (e.g. "the rulebook", "the onboarding copy"): make as many requests as that part needs without re-asking, but a new part needs a new approval
-- Good fits: READMEs, rulebooks, user guides, ADRs and other docs read by people, emails and messages, in-app headers, intros, empty states and other informational copy
-- Bad fits: button labels and other short UI strings (write those directly), CLAUDE.md and other LLM-facing instructions
-- Treat the output as a draft: check every technical claim against the source, strip em-dashes and other house-style violations, then apply. Its usual drift: dropped qualifiers, words it adds ("directly", "only", "basic", a future "will"), renamed bold lead sentences, changed casing ("ID" for "id")
-
 ## Tech Stack
 
 ### Primary Languages/Frameworks
