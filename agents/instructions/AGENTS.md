@@ -212,6 +212,11 @@ Delegate when it pays for the cost of a cold start, a brief and a report to re-r
 - `~/.tmux/tools/launch.sh msg push "short message"` stores a line in the tmux message history, which Maarten opens with `prefix Enter`. Nothing shows it live, so a push does not notify anyone. Run it from the project directory so the source tag resolves (worktrees collapse to the main worktree name), or pass `--source <name>`
 - Use it as a log for things worth finding later (long task finished, notable discovery): a one-liner under 80 chars, one message per event. When blocked on input, ask in the session; a push alone will not be seen
 
+### Tmux Pane Title
+
+- In Antigravity (or any harness that does not auto-title the tmux pane) when `$TMUX_PANE` is set, set a concise pane title reflecting the current work with `agent-title "<short title>"` (e.g. `RIOT-741: fix auth race`, under 50 chars) as soon as the task is clear, and update it when focus shifts to a new issue or task
+- Run it quietly alongside your work; never announce or comment on setting the title
+
 ## Tech Stack
 
 - TypeScript: React, Node, GraphQL, NestJS, Tanstack Start

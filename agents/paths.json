@@ -1,0 +1,11 @@
+{
+  "read": [
+    "/tmp",
+    "/private/tmp",
+    "~/.agents",
+    "~/.config/agents",
+    "~/.claude/agents",
+    "~/projects"
+  ],
+  "write": ["~/projects"]
+}

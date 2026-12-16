@@ -23,6 +23,7 @@ update_window_badges() {
 trap update_window_badges EXIT
 
 session_dir="$HOME/.cache/agent-state"
+title_dir="/tmp/agent-titles-$(id -u)"
 [ -d "$session_dir" ] || exit 0
 
 shopt -s nullglob
@@ -43,13 +44,18 @@ running=0; waiting=0; idle=0; delegating=0
 for f in "${files[@]}"; do
     pane_id=$(json_field "$f" "tmux_pane_id")
     if [ -n "$pane_id" ] && [[ "$live_panes" != *" $pane_id "* ]]; then
-        rm -f "$f"
+        session_id=$(json_field "$f" "session_id")
+        rm -f "$f" "$title_dir/pane-${pane_id#%}" "$title_dir/pane-${pane_id#%}.applied"
+        [ -n "$session_id" ] && rm -f "$title_dir/conv-${session_id}" "$title_dir/conv-${session_id}.applied"
         continue
     fi
     agent_pid=$(json_field "$f" "agent_pid")
     if [ -n "$agent_pid" ] && [[ "$live_agent_pids" != *" $agent_pid "* ]]; then
+        session_id=$(json_field "$f" "session_id")
         rm -f "$f"
+        [ -n "$session_id" ] && rm -f "$title_dir/conv-${session_id}" "$title_dir/conv-${session_id}.applied"
         if [ -n "$pane_id" ]; then
+            rm -f "$title_dir/pane-${pane_id#%}" "$title_dir/pane-${pane_id#%}.applied"
             tmux set -p -t "$pane_id" -u @agent_cwd 2>/dev/null
             tmux set -p -t "$pane_id" -u @agent_pane 2>/dev/null
         fi

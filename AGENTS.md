@@ -35,7 +35,8 @@ Personal dotfiles repository for macOS, Linux (Pop!OS), and WSL. Manages configu
 - `tools/` holds the tmux tools and is linked to `~/.tmux/tools`
 - `agents/instructions/AGENTS.md` is the canonical global instructions file for coding agents (linked to `~/.config/agents/AGENTS.md`, `~/.gemini/config/AGENTS.md`, and imported by `~/.claude/CLAUDE.md`), so editing it affects every project
 - `agents/personas/` holds canonical subagent personas; `bin/setup_agents.sh` links them to `~/.config/agents/personas/` and renders Claude agent files into `~/.claude/agents/`
-- `agents/mcp/servers.json` declares shared MCP servers synced into Claude and Antigravity by `agents/mcp/sync-mcp.sh`
+- `agents/skills/` holds personal skills (`<name>/SKILL.md`); `bin/setup_agents.sh` links them into `~/.agents/skills/` (and from there into `~/.claude/skills/`)
+- `agents/mcp/servers.json` declares shared MCP servers and tool permissions, and `agents/paths.json` declares shared directory read/write permissions (synced to Claude and Antigravity by `agents/mcp/sync-permissions.sh`)
 
 ### Configuration Pattern
 

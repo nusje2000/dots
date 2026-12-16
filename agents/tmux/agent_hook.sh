@@ -39,12 +39,31 @@ for _ in 1 2 3 4 5 6 7 8; do
 done
 
 session_dir="$HOME/.cache/agent-state"
+title_dir="/tmp/agent-titles-$(id -u)"
 mkdir -p "$session_dir"
 if [ "$harness" = "gemini" ] && [ -n "$agent_pid" ]; then
     state_file="$session_dir/${harness}-pid-${agent_pid}.json"
 else
     state_file="$session_dir/${harness}-${session_id}.json"
 fi
+
+sync_pane_title() {
+    [ "$harness" = "gemini" ] && [ -n "${TMUX:-}" ] && [ -n "${TMUX_PANE:-}" ] || return 0
+    local title_file="" applied_file title
+    if [ -s "$title_dir/conv-${session_id}" ]; then
+        title_file="$title_dir/conv-${session_id}"
+    elif [ -s "$title_dir/pane-${TMUX_PANE#%}" ]; then
+        title_file="$title_dir/pane-${TMUX_PANE#%}"
+    else
+        return 0
+    fi
+    applied_file="${title_file}.applied"
+    if [ ! -f "$applied_file" ] || [ "$title_file" -nt "$applied_file" ]; then
+        title=$(cat "$title_file" 2>/dev/null)
+        [ -n "$title" ] && tmux select-pane -t "$TMUX_PANE" -T "$title" 2>/dev/null
+        touch "$applied_file" 2>/dev/null || true
+    fi
+}
 
 if [ "$event" = "SessionEnd" ]; then
     rm -f "$state_file"
@@ -57,6 +76,7 @@ fi
 now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 if [ "$event" = "PostToolUse" ] && [ -f "$state_file" ]; then
+    sync_pane_title
     if grep -q '"state"[[:space:]]*:[[:space:]]*"waiting"' "$state_file" 2>/dev/null; then
         jq -c --arg now "$now" '.state = "running" | .updated_at = $now' \
             "$state_file" > "$state_file.tmp" 2>/dev/null \
@@ -151,5 +171,7 @@ jq -c -n \
 if [ -n "$tmux_pane_id" ] && [ -n "$cwd" ]; then
     tmux set -p -t "$tmux_pane_id" @agent_cwd "$cwd" 2>/dev/null
 fi
+
+sync_pane_title
 
 finish

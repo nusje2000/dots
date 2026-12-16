@@ -56,10 +56,13 @@ else
     success "agent-browser has already been installed"
 fi
 
-mkdir -p "$HOME/.cache/agent-state" "$HOME/.local/share/agent-tmux"
+mkdir -p "$HOME/.cache/agent-state" "$HOME/.local/share/agent-tmux" "$HOME/.local/bin"
 link_user_file "$PROJECT_DIR/agents/tmux/agent_hook.sh"        "$HOME/.local/share/agent-tmux/agent_hook.sh"
 link_user_file "$PROJECT_DIR/agents/tmux/agent_tmux_status.sh" "$HOME/.local/share/agent-tmux/agent_tmux_status.sh"
 link_user_file "$PROJECT_DIR/agents/tmux/agent_pane_border.sh" "$HOME/.local/share/agent-tmux/agent_pane_border.sh"
+link_user_file "$PROJECT_DIR/agents/tmux/agent_title.sh"       "$HOME/.local/share/agent-tmux/agent_title.sh"
+link_user_file "$PROJECT_DIR/agents/tmux/agent_set_title.sh"   "$HOME/.local/share/agent-tmux/agent_set_title.sh"
+link_user_file "$PROJECT_DIR/agents/tmux/agent_set_title.sh"   "$HOME/.local/bin/agent-title"
 link_user_file "$PROJECT_DIR/agents/tmux/claude_usage_status.sh" "$HOME/.local/share/agent-tmux/claude_usage_status.sh"
 
 link_user_file "$PROJECT_DIR/agents/instructions/AGENTS.md"         "$HOME/.config/agents/AGENTS.md"
@@ -68,6 +71,13 @@ link_user_file "$PROJECT_DIR/agents/instructions/references"        "$HOME/.conf
 link_user_file "$PROJECT_DIR/agents/personas"                       "$HOME/.config/agents/personas"
 
 mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
+if [ -d "$PROJECT_DIR/agents/skills" ]; then
+    for skill_dir in "$PROJECT_DIR/agents/skills"/*/; do
+        [ -f "${skill_dir}SKILL.md" ] || continue
+        skill_name=$(basename "$skill_dir")
+        link_user_file "${skill_dir%/}" "$HOME/.agents/skills/$skill_name"
+    done
+fi
 if [ -d "$HOME/projects/AI/skills" ]; then
     for skill_dir in "$HOME/projects/AI/skills"/*/; do
         [ -f "${skill_dir}SKILL.md" ] || continue
@@ -128,4 +138,5 @@ if [ "$SKIP_MCP" = "false" ]; then
     "$PROJECT_DIR/agents/mcp/sync-mcp.sh"
 fi
 
+"$PROJECT_DIR/agents/adapters/gemini/sync-settings.sh"
 "$PROJECT_DIR/agents/mcp/sync-permissions.sh"
