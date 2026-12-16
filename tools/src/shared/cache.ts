@@ -1,5 +1,4 @@
-// A tiny mtime-TTL file cache. All tmux tools share one root so, e.g., a Linear
-// issue fetched by the switcher is instantly reused by the dashboard.
+// A tiny mtime-TTL file cache shared by all tmux tools under one root.
 
 import { readFileSync, writeFileSync, statSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

@@ -1,0 +1,158 @@
+"" ===========================================================================
+"" .ideavimrc — mirrors the Neovim config in this repo for JetBrains IDEs
+"" (PHPStorm, IntelliJ, WebStorm, etc.). Symlink or copy to ~/.ideavimrc.
+"" ===========================================================================
+
+"" --- General settings (mirrors nvim/lua/nusje2000/set.lua) -----------------
+set number
+set relativenumber
+set scrolloff=8
+set incsearch
+set nohlsearch
+set nowrap
+set clipboard+=unnamedplus
+set ideajoin          " smarter J using the IDE
+set idearefactormode=keep
+set ideastatusicon=gray
+
+"" Indentation is managed by the IDE (Preferences → Editor → Code Style).
+"" IdeaVim does not support tabstop/softtabstop/shiftwidth/expandtab.
+
+"" --- Plugins ---------------------------------------------------------------
+"" Install the matching JetBrains plugins from the Plugins marketplace:
+""   IdeaVim (required), IdeaVim-EasyMotion, Which-Key, NERDTree (bundled).
+"" which-key is a full IDE plugin — no `set` toggle needed.
+set surround
+set commentary
+set highlightedyank
+set NERDTree
+set notimeout
+let g:WhichKey_DefaultDelay = 500
+
+"" --- Leader ----------------------------------------------------------------
+let mapleader = " "
+
+"" ===========================================================================
+"" Core remaps (nvim/lua/nusje2000/remap.lua)
+"" ===========================================================================
+
+"" Quit / save
+nnoremap <leader>q :q<CR>
+nnoremap <leader>w :w<CR>
+
+"" Tabs  (IDE editor tabs)
+nnoremap <leader>t :tabnew<CR>
+nnoremap <leader>T :tabclose<CR>
+nnoremap <A-l> :tabnext<CR>
+nnoremap <A-h> :tabprevious<CR>
+
+"" Window/split navigation — delegate to IDE so it also moves across tool windows
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+"" Notifications (closest equivalent: the Notifications tool window)
+nnoremap <leader>n :action ActivateNotificationsToolWindow<CR>
+
+"" ===========================================================================
+"" LSP-ish navigation (nvim/after/plugin/lsp.lua)
+"" ===========================================================================
+
+nnoremap gr :action FindUsages<CR>
+nnoremap gd :action GotoDeclaration<CR>
+nnoremap gD :action GotoTypeDeclaration<CR>
+nnoremap gi :action GotoImplementation<CR>
+nnoremap go :action GotoTypeDeclaration<CR>
+nnoremap K  :action QuickJavaDoc<CR>
+nnoremap g? :action ShowErrorDescription<CR>
+
+nnoremap <F2> :action RenameElement<CR>
+nnoremap <F3> :action ReformatCode<CR>
+nnoremap <F4> :action ShowIntentionActions<CR>
+nnoremap <C-Space> :action ShowIntentionActions<CR>
+
+"" ===========================================================================
+"" Telescope-style fuzzy finders (nvim/after/plugin/telescope.lua)
+"" ===========================================================================
+
+nnoremap <leader>pf :action GotoFile<CR>
+nnoremap <leader>gf :action GotoFile<CR>
+nnoremap <leader>dd :action FileStructurePopup<CR>
+nnoremap <leader>sr :action FindInPath<CR>
+nnoremap <leader>gs :action FindInPath<CR>
+nnoremap <leader>ps :action FindInPath<CR>
+
+"" Harpoon → bookmarks (JetBrains "mnemonic bookmarks" are the closest fit)
+nnoremap <leader>ha :action ToggleBookmark<CR>
+nnoremap <leader>hc :action ClearBookmarks<CR>
+nnoremap <leader>hh :action ShowBookmarks<CR>
+
+"" ===========================================================================
+"" File tree (nvim/after/plugin/filetree.lua)
+"" ===========================================================================
+
+nnoremap <leader>pv :action ActivateProjectToolWindow<CR>
+nnoremap <leader>pp :action SelectInProjectView<CR>
+nnoremap <leader>o  :action ShowFilePath<CR>
+nnoremap <leader>cp :action CopyReferencePopupGroup<CR>
+
+"" ===========================================================================
+"" Git — Fugitive (nvim/after/plugin/fugitive.lua)
+"" ===========================================================================
+
+nnoremap <leader>gg :action Vcs.QuickListPopupAction<CR>
+nnoremap <leader>gp :action Vcs.Push<CR>
+nnoremap <leader>gP :action Vcs.Push<CR>
+nnoremap <leader>gbn :action Git.CreateNewBranch<CR>
+nnoremap <leader>gbc :action Git.Branches<CR>
+nnoremap <leader>gl  :action Vcs.Show.Log<CR>
+nnoremap <leader>gr  :action Git.Rebase<CR>
+
+"" ===========================================================================
+"" Git signs / hunks (nvim/after/plugin/gitsigns.lua)
+"" ===========================================================================
+
+nnoremap <leader>hn :action VcsShowNextChangeMarker<CR>
+nnoremap <leader>hp :action VcsShowCurrentChangeMarker<CR>
+nnoremap <leader>hr :action Vcs.RollbackChangedLines<CR>
+nnoremap <leader>hR :action ChangesView.Revert<CR>
+nnoremap <leader>hs :action Git.Stage.Add<CR>
+nnoremap <leader>hu :action Git.Stage.Reset<CR>
+nnoremap <leader>hd :action Compare.LastVersion<CR>
+nnoremap <leader>gb :action Annotate<CR>
+
+"" ===========================================================================
+"" Undo tree (nvim/after/plugin/undotree.lua)  → Local History
+"" ===========================================================================
+
+nnoremap <leader>u :action LocalHistory.ShowHistory<CR>
+
+"" ===========================================================================
+"" Debugger (PHP DAP maps from nvim/lua/nusje2000/remap.lua)
+"" ===========================================================================
+
+nnoremap <F5>  :action Resume<CR>
+nnoremap <F10> :action StepOver<CR>
+nnoremap <F11> :action StepInto<CR>
+nnoremap <F12> :action StepOut<CR>
+nnoremap <leader>b  :action ToggleLineBreakpoint<CR>
+nnoremap <leader>B  :action AddConditionalBreakpoint<CR>
+nnoremap <leader>lp :action AddLogBreakpoint<CR>
+nnoremap <leader>dr :action ActivateDebugToolWindow<CR>
+nnoremap <leader>dl :action Debugger.RemoveAllBreakpointsInFile<CR>
+nnoremap <leader>dh :action QuickEvaluateExpression<CR>
+vnoremap <leader>dh :action QuickEvaluateExpression<CR>
+nnoremap <leader>dp :action EvaluateExpression<CR>
+vnoremap <leader>dp :action EvaluateExpression<CR>
+nnoremap <leader>df :action XDebugger.FocusOnBreakpoint<CR>
+nnoremap <leader>ds :action ActivateDebugToolWindow<CR>
+
+"" ===========================================================================
+"" Casing conversion (nvim/lua/nusje2000/casing.lua)
+"" ===========================================================================
+"" JetBrains has no single picker; bind to the "Switch Case" submenu entries.
+"" Requires the built-in String Manipulation plugin for full parity.
+vnoremap <leader>C :action StringManipulation.Group.SwitchCase.Main<CR>
+
+"" IdeaVim has no terminal mode, so the `tnoremap <Esc>` from Neovim is omitted.

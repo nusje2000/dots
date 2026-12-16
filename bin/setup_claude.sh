@@ -18,7 +18,8 @@ fi
 mkdir -p "$HOME/.claude/cc_state"
 link_file "$PROJECT_DIR/claude/cc_hook.sh"        "$HOME/.claude/cc_hook.sh"
 link_file "$PROJECT_DIR/claude/cc_tmux_status.sh" "$HOME/.claude/cc_tmux_status.sh"
-link_file "$PROJECT_DIR/claude/cc_picker.sh"      "$HOME/.claude/cc_picker.sh"
+link_file "$PROJECT_DIR/claude/cc_pane_border.sh" "$HOME/.claude/cc_pane_border.sh"
+link_file "$PROJECT_DIR/claude/cc_usage_status.sh" "$HOME/.claude/cc_usage_status.sh"
 
 if ! command_exists agent-browser; then
     loading "Installing agent-browser..."
@@ -30,6 +31,13 @@ fi
 
 link_file "$PROJECT_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 link_file "$PROJECT_DIR/claude/global-claude.md" "$HOME/.claude/CLAUDE.md"
+link_file "$PROJECT_DIR/claude/output-styles" "$HOME/.claude/output-styles"
+link_file "$PROJECT_DIR/claude/references" "$HOME/.claude/references"
+
+mkdir -p "$HOME/.claude/agents"
+for agent in "$PROJECT_DIR"/claude/agents/*.md; do
+    link_file "$agent" "$HOME/.claude/agents/$(basename "$agent")"
+done
 
 function claude_mcp_exists() {
     NAME=$1
@@ -57,12 +65,4 @@ if ! claude_mcp_exists "home-assistant"; then
     success "Added home-assistant MCP to claude"
 else
     success "home-assistant MCP already exists in claude"
-fi
-
-if ! claude_mcp_exists "notion"; then
-    info "Adding notion MCP to claude..."
-    claude mcp add --scope user --transport http notion https://mcp.notion.com/mcp
-    success "Added context7 MCP to claude"
-else
-    success "context7 MCP already exists in claude"
 fi

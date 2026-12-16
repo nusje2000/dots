@@ -76,9 +76,8 @@ RUN git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 COPY --chown=ide:ide tmux/.tmux.conf /home/ide/.tmux.conf
 RUN TMUX_PLUGIN_MANAGER_PATH="/home/ide/.tmux/plugins/" /home/ide/.tmux/plugins/tpm/bin/install_plugins
 
-# Install packer.nvim
-RUN git clone --depth 1 https://github.com/wbthomason/packer.nvim \
-    ~/.local/share/nvim/site/pack/packer/start/packer.nvim
+# Install tree-sitter CLI (nvim-treesitter builds parsers with it)
+RUN sudo npm install -g tree-sitter-cli
 
 # Copy configurations
 COPY --chown=ide:ide nvim/ /home/ide/.config/nvim/
@@ -99,15 +98,11 @@ RUN printf '%s\n' \
 # Create empty secrets file
 RUN touch /home/ide/.secrets
 
-# Install neovim plugins headlessly
-RUN nvim --headless -c 'autocmd User PackerComplete quitall' -c 'PackerSync' 2>/dev/null || true
-
-# Build LuaSnip jsregexp module
-RUN cd /home/ide/.local/share/nvim/site/pack/packer/start/LuaSnip \
-    && make install_jsregexp 2>/dev/null || true
+# Install neovim plugins from the vim.pack lockfile (also builds LuaSnip's jsregexp)
+RUN nvim --headless -c 'quitall' 2>/dev/null || true
 
 # Install treesitter parsers
-RUN nvim --headless -c 'TSInstallSync c lua vim vimdoc query typescript javascript html css php json yaml bash go python rust markdown markdown_inline' -c 'quitall' 2>/dev/null || true
+RUN nvim --headless -c "lua local ts = require('nvim-treesitter'); ts.install({ 'c', 'lua', 'vim', 'vimdoc', 'query', 'typescript', 'javascript', 'html', 'css', 'php', 'json', 'yaml', 'bash', 'go', 'python', 'rust', 'markdown', 'markdown_inline', 'helm', 'twig', 'diff' }):wait(600000)" -c 'quitall' 2>/dev/null || true
 
 # Pre-install common Mason LSP servers
 RUN nvim --headless -c 'MasonInstall lua-language-server typescript-language-server css-lsp html-lsp json-lsp yaml-language-server bash-language-server pyright phpactor' -c 'quitall' 2>/dev/null || true

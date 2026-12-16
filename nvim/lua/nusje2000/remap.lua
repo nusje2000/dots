@@ -3,13 +3,30 @@ vim.keymap.set('t', '<Esc>', "<C-\\><C-n>")
 vim.keymap.set('n', '<leader>q', vim.cmd.quit)
 vim.keymap.set('n', '<leader>t', vim.cmd.tabnew)
 vim.keymap.set('n', '<leader>T', vim.cmd.tabclose)
-vim.keymap.set('n', '<A-l>', vim.cmd.tabnext)
-vim.keymap.set('n', '<A-h>', vim.cmd.tabprevious)
 
-vim.keymap.set('n', '<C-h>', function () vim.cmd.wincmd('h') end)
-vim.keymap.set('n', '<C-j>', function () vim.cmd.wincmd('j') end)
-vim.keymap.set('n', '<C-k>', function () vim.cmd.wincmd('k') end)
-vim.keymap.set('n', '<C-l>', function () vim.cmd.wincmd('l') end)
+local tmux_direction = {
+    h = { flag = 'L', edge = 'pane_at_left' },
+    j = { flag = 'D', edge = 'pane_at_bottom' },
+    k = { flag = 'U', edge = 'pane_at_top' },
+    l = { flag = 'R', edge = 'pane_at_right' },
+}
+
+local navigate = function(direction)
+    local before = vim.api.nvim_get_current_win()
+    vim.cmd.wincmd(direction)
+    if not vim.env.TMUX or before ~= vim.api.nvim_get_current_win() then
+        return
+    end
+    local target = tmux_direction[direction]
+    vim.fn.system({
+        'tmux', 'if', '-F', '-t', vim.env.TMUX_PANE, '#{' .. target.edge .. '}', '',
+        'select-pane -t ' .. vim.env.TMUX_PANE .. ' -' .. target.flag,
+    })
+end
+
+for direction in pairs(tmux_direction) do
+    vim.keymap.set('n', '<C-' .. direction .. '>', function() navigate(direction) end)
+end
 
 vim.keymap.set('n', '<leader>n', function () vim.cmd('Telescope notify') end)
 vim.keymap.set('n', '<leader>w', function () vim.cmd('w') end)

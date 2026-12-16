@@ -11,14 +11,6 @@ function install_if_missing() {
     fi
 }
 
-if [ ! -d ~/.local/share/nvim/site/pack/packer/start/packer.nvim ]; then
-    printf "\uea9a Installing Packer...\n"
-    git clone --depth 1 https://github.com/wbthomason/packer.nvim ~/.local/share/nvim/site/pack/packer/start/packer.nvim || exit 1
-    printf "\uf14a packer has been installed\n"
-else
-    printf "\uf14a packer is already installed\n"
-fi
-
 if [ ! -f /usr/local/bin/win32yank.exe ]; then
     printf "\uea9a Installing win32yank...\n"
     curl -sLo/tmp/win32yank.zip https://github.com/equalsraf/win32yank/releases/download/v0.1.1/win32yank-x64.zip
@@ -33,7 +25,7 @@ fi
 install_if_missing "caca-utils"
 install_if_missing "ripgrep"
 
-printf "\uea9a Running PackerSync...\n"
-nvim --headless -c 'autocmd User PackerComplete quitall' -c 'PackerSync'
-printf "\uf14a Packer sync was successfull\n"
+printf "\uea9a Updating neovim plugins...\n"
+nvim --headless -c 'lua vim.pack.update(nil, { force = true })' -c 'quitall'
+printf "\uf14a Neovim plugins have been updated\n"
 

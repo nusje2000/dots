@@ -164,6 +164,10 @@ function prBadges(p: PrRow, frame: number): string {
   return parts.join(" ");
 }
 
+function prLabels(p: PrRow): string {
+  return p.labels.map((l) => `  ${fg(l.color, l.name)}`).join("");
+}
+
 function issueBadge(i: IssueRow): string {
   return badge(i.stateColor, i.stateName);
 }
@@ -203,7 +207,7 @@ function render(rows: Row[], frame: number): string {
       let line: string;
       let ciUrl = "";
       if (r.kind === "pr") {
-        line = `  ${badgeCol}  ${fg(C_BLUE, idCol)}  ${r.title}`;
+        line = `  ${badgeCol}  ${fg(C_BLUE, idCol)}  ${r.title}${prLabels(r)}`;
         ciUrl = r.detail?.ciUrl ?? "";
       } else {
         const proj = r.project ? `  ${dim(r.project)}` : "";
@@ -230,7 +234,7 @@ async function fetchLists(): Promise<Lists> {
 }
 
 function cachedLists(): Lists | null {
-  const raw = cacheGet("dashboard-lists", LISTS_TTL);
+  const raw = cacheGet("dashboard-lists-v2", LISTS_TTL);
   if (!raw) return null;
   try { return JSON.parse(raw) as Lists; } catch { return null; }
 }
@@ -306,7 +310,7 @@ if (cached) load(++state.gen, cached, markDirty);
 
 (async () => {
   const fresh = await fetchLists();
-  cacheSet("dashboard-lists", JSON.stringify(fresh));
+  cacheSet("dashboard-lists-v2", JSON.stringify(fresh));
   await load(++state.gen, fresh, markDirty);
 })();
 
@@ -331,7 +335,7 @@ const ticker = fzf.port
           const gen = ++state.gen;
           (async () => {
             const fresh = await fetchLists();
-            cacheSet("dashboard-lists", JSON.stringify(fresh));
+            cacheSet("dashboard-lists-v2", JSON.stringify(fresh));
             await load(gen, fresh, markDirty);
           })();
         }
