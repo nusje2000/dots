@@ -120,6 +120,74 @@
           "opAccount": "riotbyte"
         }
       }
+    },
+    "twenty": {
+      "transport": "http",
+      "url": "https://twenty.riotbyte.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "headers": {
+        "Authorization": {
+          "op": "op://Employee/Twenty MCP/credential",
+          "opAccount": "riotbyte",
+          "prefix": "Bearer "
+        },
+        "CF-Access-Client-Id": {
+          "op": "op://Infrastructure/Twenty MCP/mcp/access client id",
+          "opAccount": "riotbyte"
+        },
+        "CF-Access-Client-Secret": {
+          "op": "op://Infrastructure/Twenty MCP/mcp/access client secret",
+          "opAccount": "riotbyte"
+        }
+      }
+    },
+    "riotbyte-cms": {
+      "transport": "http",
+      "url": "https://cms.riotbyte.com/mcp",
+      "harnesses": ["claude", "gemini"],
+      "allow": [
+        "get_blog-post",
+        "get_case",
+        "get_client",
+        "get_plugin-users-permissions_user",
+        "get_product",
+        "get_service",
+        "get_team-member",
+        "get_tech",
+        "get_term",
+        "list_blog-post",
+        "list_case",
+        "list_client",
+        "list_plugin-users-permissions_user",
+        "list_product",
+        "list_service",
+        "list_team-member",
+        "list_tech",
+        "list_term",
+        "update_blog-post",
+        "update_case",
+        "update_client",
+        "update_product",
+        "update_service",
+        "update_team-member",
+        "update_tech",
+        "update_term"
+      ],
+      "headers": {
+        "Authorization": {
+          "op": "op://Employee/Riotbyte - CMS/quyeyze2shmwrsyp5xemuw2a6u",
+          "opAccount": "riotbyte",
+          "prefix": "Bearer "
+        },
+        "CF-Access-Client-Id": {
+          "op": "op://Infrastructure/Riotbyte CMS MCP - Production/mcp/access client id",
+          "opAccount": "riotbyte"
+        },
+        "CF-Access-Client-Secret": {
+          "op": "op://Infrastructure/Riotbyte CMS MCP - Production/mcp/access client secret",
+          "opAccount": "riotbyte"
+        }
+      }
     }
   }
 }
