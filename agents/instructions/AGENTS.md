@@ -241,4 +241,5 @@ Neither a review nor a browser pass is mandatory after implementing. Offer them 
 
 - Small fix or config tweak: finish, report, done. No offer needed
 - Bigger feature, architectural change, refactor across boundaries, anything touching UI flows: after reporting, offer the relevant follow-ups in one structured question (multi-select): a `/roast` review of the diff, a browser verification pass via `agent-browser` (delegated per Execution rules), or both. Run only what gets picked
-- Maarten can ask for either at any point regardless of size; the offer is a default, not a gate
+- Opening a PR: ask via the structured question tool whether to attach verification evidence (screenshots, rendered emails, test output) as a PR comment, rather than assuming yes or skipping silently
+- Maarten can ask for any of these at any point regardless of size; the offer is a default, not a gate
